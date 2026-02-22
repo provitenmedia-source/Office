@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proviten Petty Cash</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --ui-radius: 14px;
+            --ui-font-sm: 0.875rem;
+            --ui-line: 1.5;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f9fafb; overflow-x: hidden; line-height: var(--ui-line); letter-spacing: .01em; }
+        body.ui-compact {
+            --ui-radius: 12px;
+            --ui-font-sm: 0.8125rem;
+            --ui-line: 1.4;
+        }
+        h1, h2, h3 { letter-spacing: .01em; }
+        input, button, select, textarea { font-size: var(--ui-font-sm); }
+        .rounded-xl, .rounded-2xl, .rounded-lg { border-radius: var(--ui-radius) !important; }
+        .hidden { display: none; }
+        .bg-gray-800 {
+            background-color: rgba(15, 23, 42, 0.74);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+        }
+        .bg-gray-700 { background-color: #1e293b; }
+        .border-gray-700 { border-color: #334155; }
+        .border-gray-600 { border-color: #475569; }
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(70px);
+            opacity: 0.25;
+            z-index: -1;
+            pointer-events: none;
+        }
+        body::before {
+            width: 360px;
+            height: 360px;
+            top: -120px;
+            left: -90px;
+            background: #2563eb;
+        }
+        body::after {
+            width: 320px;
+            height: 320px;
+            bottom: -120px;
+            right: -90px;
+            background: #7c3aed;
+        }
+        .title-gradient {
+            background-image: linear-gradient(to right, #93c5fd, #67e8f9, #c4b5fd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        button {
+            border-radius: 0.75rem;
+            transition: all .2s ease;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, .35);
+        }
+        #login-screen button,
+        #btn-save {
+            background-image: linear-gradient(to right, #2563eb, #7c3aed) !important;
+            border: none;
+        }
+        #login-screen button:hover,
+        #btn-save:hover {
+            background-image: linear-gradient(to right, #1d4ed8, #6d28d9) !important;
+        }
+        
+        /* Animasi fade-in untuk judul */
+        .animate-fade-in {
+            animation: fadeIn 2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Animasi glow untuk teks */
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #3b82f6; }
+            to { text-shadow: 0 0 20px #3b82f6, 0 0 30px #3b82f6; }
+        }
+        
+        /* Animasi blink untuk saldo */
+        .animate-blink {
+            animation: blink 1.5s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        @media print {
+            @page { size: auto; margin: 10mm; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background-color: white !important; padding: 0 !important; color: black !important; }
+            .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .bg-gray-800 { background-color: white !important; box-shadow: none !important; border: none !important; }
+            .bg-gray-700 { background-color: #f8f9fa !important; }
+            .text-white { color: black !important; }
+            .text-gray-500 { color: #6c757d !important; }
+            .border-gray-700 { border-color: #ddd !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #ddd !important; padding: 8px !important; font-size: 10pt !important; }
+            th { background-color: #f8f9fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .bg-blue-50 { background-color: #eff6ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SCREEN: LOGIN -->
+<div id="login-screen" class="flex items-center justify-center min-h-screen">
+    <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md border border-gray-700">
+        <div class="text-center mb-6">
+            <h1 class="title-gradient text-2xl font-bold animate-fade-in animate-glow">Proviten Petty Cash</h1>
+            <p id="pw-hint" class="text-gray-300 text-sm">Masukkan password untuk masuk</p>
+            <p id="active-user-label-login" class="text-xs text-blue-300 mt-1"></p>
+        </div>
+        <input type="password" id="input-password" onkeypress="if(event.keyCode==13) handleLogin()" class="w-full p-3 border border-gray-600 rounded-lg mb-4 focus:ring-2 focus:ring-blue-400 outline-none bg-gray-700 text-white" placeholder="Password...">
+        <button onclick="handleLogin()" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition">Buka Aplikasi</button>
+        <p id="error-msg" class="text-red-500 text-sm mt-3 text-center hidden">Password salah!</p>
+    </div>
+</div>
+
+<!-- SCREEN: MAIN APP -->
+<div id="main-app" class="hidden container mx-auto p-4 max-w-6xl">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row justify-between items-center mb-6 no-print gap-4">
+        <div class="flex items-center gap-3">
+            <!-- Logo placeholder - Ganti dengan gambar logo Anda: <img src="logo.png" alt="Proviten Logo" class="h-10 w-10 object-contain"> -->
+            <svg class="h-10 w-10" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="8" fill="#2563eb"/>
+                <text x="20" y="26" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="20" font-weight="bold">P</text>
+            </svg>
+            <div>
+                <h1 class="title-gradient text-2xl font-bold animate-fade-in">Proviten Petty Cash</h1>
+                <p class="text-sm text-gray-300">Kas Kecil Proviten</p>
+                <p id="active-user-label" class="text-xs text-blue-300 mt-1"></p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 justify-center">
+            <button onclick="showLogs()" class="bg-amber-700 text-amber-100 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-amber-600 transition">Riwayat Edit</button>
+            <button onclick="exportData()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Backup Data</button>
+            <button onclick="importData()" class="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-700 transition">Impor Data</button>
+            <button onclick="logout()" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-200 transition">Keluar</button>
+        </div>
+    </header>
+
+    <!-- Dashboard Saldo -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 no-print">
+        <div class="bg-gray-800 border-l-4 border-green-500 p-6 rounded-xl shadow-sm">
+            <p class="text-xs font-bold text-gray-300 uppercase tracking-wider">Total Pemasukan (Debet)</p>
+            <h2 id="display-masuk" class="text-2xl font-bold text-green-400">Rp 0</h2>
+        </div>
+        <div class="bg-gray-800 border-l-4 border-red-500 p-6 rounded-xl shadow-sm">
+            <p class="text-xs font-bold text-gray-300 uppercase tracking-wider">Total Pengeluaran (Kredit)</p>
+            <h2 id="display-keluar" class="text-2xl font-bold text-red-400">Rp 0</h2>
+        </div>
+        <div class="bg-gray-800 border-l-4 border-blue-600 p-6 rounded-xl shadow-sm">
+            <p class="text-xs font-bold text-gray-300 uppercase tracking-wider">Posisi Saldo Akhir</p>
+            <h2 id="display-saldo" class="text-2xl font-bold text-blue-400 animate-blink">Rp 0</h2>
+        </div>
+    </div>
+
+    <!-- Form Input Transaksi -->
+    <div class="bg-gray-800 p-6 rounded-xl shadow-sm mb-6 no-print">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-gray-200 text-sm uppercase">Input Transaksi</h3>
+            <div class="flex bg-gray-700 p-1 rounded-lg">
+                <button id="tab-masuk" onclick="switchType('masuk')" class="px-4 py-1 text-xs font-bold rounded-md bg-gray-600 shadow-sm text-green-400">UANG MASUK</button>
+                <button id="tab-keluar" onclick="switchType('keluar')" class="px-4 py-1 text-xs font-bold rounded-md text-gray-500">UANG KELUAR</button>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+            <div class="md:col-span-1">
+                <label class="block text-xs text-gray-300 mb-1">Tanggal</label>
+                <input type="date" id="tgl-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm bg-gray-700 text-white">
+            </div>
+            <div class="md:col-span-1">
+                <label class="block text-xs text-gray-300 mb-1">Kategori</label>
+                <select id="kat-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm bg-gray-700 text-white">
+                </select>
+                <input type="text" id="quick-cat-name" class="mt-2 w-full border border-gray-600 p-2 rounded text-xs bg-gray-700 text-white" placeholder="Nama kategori...">
+                <div class="mt-2 flex gap-2">
+                    <button onclick="addCategoryQuick()" class="flex-1 bg-blue-700 text-blue-100 px-2 py-1 rounded text-[10px] font-bold hover:bg-blue-600">+ Tambah Kategori</button>
+                    <button onclick="removeCategoryQuick()" class="flex-1 bg-red-700 text-red-100 px-2 py-1 rounded text-[10px] font-bold hover:bg-red-600">- Hapus Kategori</button>
+                </div>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs text-gray-300 mb-1">Keterangan Tambahan</label>
+                <input type="text" id="ket-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm bg-gray-700 text-white" placeholder="Detail transaksi...">
+            </div>
+            <div class="md:col-span-1">
+                <label class="block text-xs text-gray-300 mb-1">Nominal (Rp)</label>
+                <input type="text" id="nom-transaksi" inputmode="numeric" pattern="[0-9.]*" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm font-bold bg-gray-700 text-white" placeholder="0">
+            </div>
+            <div class="flex items-end">
+                <button id="btn-save" onclick="handleSave()" class="bg-green-600 text-white w-full h-10 rounded-lg hover:bg-green-700 font-bold transition text-xs">SIMPAN TRANSAKSI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Data -->
+    <div class="bg-gray-800 rounded-xl shadow-sm overflow-hidden mb-12 border border-gray-700">
+        <div class="p-4 border-b border-gray-600 flex flex-col md:flex-row justify-between items-center no-print gap-4">
+            <h3 class="font-bold text-gray-200">Buku Kas Utama</h3>
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-category" class="text-xs border border-gray-600 p-2 rounded bg-gray-700 text-white">
+                    <option value="">Semua Kategori</option>
+                </select>
+                <input type="date" id="filter-start" class="text-xs border border-gray-600 p-2 rounded bg-gray-700 text-white">
+                <span class="text-xs text-gray-300">s/d</span>
+                <input type="date" id="filter-end" class="text-xs border border-gray-600 p-2 rounded bg-gray-700 text-white">
+                <button onclick="renderTable()" class="bg-blue-700 text-blue-100 px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600">Filter</button>
+                <button onclick="previewReport()" class="bg-green-700 text-green-100 px-4 py-2 rounded-lg text-xs font-bold hover:bg-green-600">Preview</button>
+                <button onclick="showPrintModal()" class="bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-600">Cetak / PDF</button>
+            </div>
+        </div>
+        
+        <div class="print-only hidden p-4 text-center border-b mb-4">
+            <!-- Logo placeholder untuk cetak - Ganti dengan gambar logo Anda -->
+            <svg class="h-12 w-12 mx-auto mb-2" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="8" fill="#2563eb"/>
+                <text x="20" y="26" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="20" font-weight="bold">P</text>
+            </svg>
+            <h1 class="text-xl font-bold uppercase">Laporan Proviten Petty Cash</h1>
+            <p id="print-periode" class="text-sm text-gray-600 mt-1"></p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead class="bg-gray-700 border-b border-gray-600">
+                    <tr>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase">Tanggal</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase">Jenis / Kategori</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase">Keterangan</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase text-right">Debet (+)</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase text-right">Kredit (-)</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase text-right bg-blue-900 text-blue-300">Saldo</th>
+                        <th class="p-3 text-[10px] font-bold text-gray-300 uppercase no-print text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body" class="text-sm">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer Settings -->
+    <div class="no-print pb-10 flex flex-wrap justify-center gap-6">
+        <button onclick="changePassword()" class="text-gray-400 text-xs hover:text-blue-500 transition underline underline-offset-4">⚙️ Pengaturan Password</button>
+    </div>
+</div>
+
+<div id="modal-preview" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-gray-800 rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border border-gray-700">
+        <div class="p-4 border-b border-gray-600 flex justify-between items-center">
+            <h2 class="font-bold text-white">Preview Laporan</h2>
+            <button onclick="closePreviewModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+        </div>
+        <div class="p-4 overflow-y-auto flex-1">
+            <div id="preview-content" class="space-y-4">
+                <!-- Preview content will be inserted here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-log" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+        <div class="p-4 border-b flex justify-between items-center bg-amber-50 rounded-t-xl">
+            <h2 class="font-bold text-amber-800">Log Editing & Audit Trail</h2>
+            <button onclick="closeLogs()" class="text-gray-400 hover:text-black text-xl">✕</button>
+        </div>
+        <div id="log-content" class="p-4 overflow-y-auto flex-1 space-y-3 bg-gray-50"></div>
+    </div>
+</div>
+
+<div id="modal-print" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-gray-800 rounded-xl w-full max-w-lg shadow-2xl border border-gray-700">
+        <div class="p-4 border-b border-gray-600 flex justify-between items-center">
+            <h2 class="font-bold text-white">Pilih Opsi Cetak</h2>
+            <button onclick="closePrintModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+        </div>
+        <div class="p-4 space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-blue-300 mb-2">Pilih Periode Cetak</label>
+                <div class="space-y-2">
+                    <div>
+                        <input type="radio" id="periode-bulan-ini" name="periode" value="bulan-ini" checked class="mr-2">
+                        <label for="periode-bulan-ini" class="text-sm text-blue-300">Bulan Ini</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="periode-bulan-tertentu" name="periode" value="bulan-tertentu" class="mr-2">
+                        <label for="periode-bulan-tertentu" class="text-sm text-blue-300">Bulan Tertentu</label>
+                        <div class="ml-6 mt-1 flex gap-2">
+                            <select id="bulan-select" class="border border-gray-600 p-1 rounded text-sm bg-gray-700 text-white" disabled>
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Maret</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Juni</option>
+                                <option value="07">Juli</option>
+                                <option value="08">Agustus</option>
+                                <option value="09">September</option>
+                                <option value="10">Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Desember</option>
+                            </select>
+                            <input type="number" id="tahun-input" class="border border-gray-600 p-1 rounded text-sm w-20 bg-gray-700 text-white" placeholder="2024" disabled>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="radio" id="periode-tertentu" name="periode" value="tertentu" class="mr-2">
+                        <label for="periode-tertentu" class="text-sm text-blue-300">Periode Tertentu</label>
+                        <div class="ml-6 mt-1 flex gap-2">
+                            <input type="date" id="start-date" class="border border-gray-600 p-1 rounded text-sm bg-gray-700 text-white" disabled>
+                            <span class="text-sm text-blue-300">s/d</span>
+                            <input type="date" id="end-date" class="border border-gray-600 p-1 rounded text-sm bg-gray-700 text-white" disabled>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-blue-300 mb-2">Filter Kategori (Opsional)</label>
+                <select id="print-category-filter" class="w-full border border-gray-600 p-2 rounded text-sm bg-gray-700 text-white">
+                    <option value="">Semua Kategori</option>
+                </select>
+            </div>
+            <div class="space-y-3">
+                <button onclick="printReport(); closePrintModal()" class="w-full bg-gray-600 text-white p-3 rounded-lg font-semibold hover:bg-gray-700 transition">Cetak (Print)</button>
+                <button onclick="exportPDF(); closePrintModal()" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition">Ekspor PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUITE_AUTH_KEY = 'proviten_suite_auth';
+    const SUITE_AUTH_USER_KEY = 'proviten_suite_auth_user';
+    const SUITE_UI_DENSITY_KEY = 'proviten_suite_ui_density';
+
+    function applyUiDensityPreference() {
+        const mode = localStorage.getItem(SUITE_UI_DENSITY_KEY) === 'compact' ? 'compact' : 'normal';
+        document.body.classList.toggle('ui-compact', mode === 'compact');
+    }
+
+    function resolveScopedUser() {
+        const rawUser = sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local';
+        return rawUser.trim().replace(/\s+/g, '_').toLowerCase() || 'local';
+    }
+
+    const STORAGE_KEY = `kas_app_v4__${resolveScopedUser()}`;
+
+    function hasSuiteAuth() {
+        return sessionStorage.getItem(SUITE_AUTH_KEY) === '1';
+    }
+
+    applyUiDensityPreference();
+
+    function openMainApp() {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        initApp();
+    }
+
+    function getActiveSuiteUser() {
+        return (sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local').trim() || 'local';
+    }
+
+    function renderActiveUserLabel() {
+        const user = getActiveSuiteUser();
+        const initial = user.charAt(0).toUpperCase() || 'U';
+        const userHtml = `<span class="inline-flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-full border border-green-300/60 bg-green-600/70 text-white text-[10px] md:text-xs font-bold">${initial}</span><span>User Aktif: ${user}</span>`;
+        const label = document.getElementById('active-user-label');
+        const loginLabel = document.getElementById('active-user-label-login');
+        if (label) {
+            label.className = 'text-[11px] md:text-xs text-green-300 mt-1 inline-flex items-center gap-1.5 md:gap-2 leading-tight';
+            label.innerHTML = userHtml;
+        }
+        if (loginLabel) {
+            loginLabel.className = 'text-[11px] md:text-xs text-green-300 mt-1 inline-flex items-center justify-center gap-1.5 md:gap-2 leading-tight';
+            loginLabel.innerHTML = userHtml;
+        }
+    }
+
+    // State aplikasi
+    let currentType = 'masuk';
+    let state = {
+        password: "admin", 
+        transactions: [],
+        logs: [],
+        catMasuk: ["Gaji", "Penjualan", "Bonus", "Piutang", "Lain-lain"],
+        catKeluar: ["Makan & Minum", "Listrik & Air", "Transportasi", "Sewa Ganti", "Belanja Inventaris", "Gaji Karyawan"]
+    };
+
+    function normalizeState(rawState) {
+        const defaults = {
+            password: "admin",
+            transactions: [],
+            logs: [],
+            catMasuk: ["Gaji", "Penjualan", "Bonus", "Piutang", "Lain-lain"],
+            catKeluar: ["Makan & Minum", "Listrik & Air", "Transportasi", "Sewa Ganti", "Belanja Inventaris", "Gaji Karyawan"]
+        };
+        const normalized = { ...defaults, ...(rawState || {}) };
+        if (!Array.isArray(normalized.transactions)) normalized.transactions = [];
+        if (!Array.isArray(normalized.logs)) normalized.logs = [];
+        if (!Array.isArray(normalized.catMasuk) || normalized.catMasuk.length === 0) normalized.catMasuk = [...defaults.catMasuk];
+        if (!Array.isArray(normalized.catKeluar) || normalized.catKeluar.length === 0) normalized.catKeluar = [...defaults.catKeluar];
+        if (typeof normalized.password !== 'string' || normalized.password.trim() === '') normalized.password = defaults.password;
+        return normalized;
+    }
+
+    // Load data dari LocalStorage
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try {
+            state = normalizeState(JSON.parse(saved));
+        } catch {
+            state = normalizeState(state);
+        }
+    } else {
+        state = normalizeState(state);
+    }
+
+    function saveToLocal() { 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); 
+    }
+
+    function formatWithDots(value) {
+        if (value === null || value === undefined) return '';
+        const digits = value.toString().replace(/\D/g, '');
+        if (!digits) return '';
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function parseDots(value) {
+        if (!value && value !== 0) return NaN;
+        const digits = value.toString().replace(/\./g, '').replace(/\D/g, '');
+        if (!digits) return NaN;
+        return parseFloat(digits);
+    }
+
+    function attachDotFormatting(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function() {
+            this.value = formatWithDots(this.value);
+            this.setSelectionRange(this.value.length, this.value.length);
+        });
+        el.addEventListener('blur', function() {
+            this.value = formatWithDots(this.value);
+        });
+    }
+
+    // Fungsi Login
+    window.handleLogin = function() {
+        const input = document.getElementById('input-password').value;
+        if (input === state.password) {
+            sessionStorage.setItem(SUITE_AUTH_KEY, '1');
+            openMainApp();
+        } else {
+            document.getElementById('error-msg').classList.remove('hidden');
+            setTimeout(() => document.getElementById('error-msg').classList.add('hidden'), 2000);
+        }
+    };
+
+    function initApp() {
+        state = normalizeState(state);
+        renderActiveUserLabel();
+        document.getElementById('tgl-transaksi').valueAsDate = new Date();
+        switchType('masuk');
+        updateFilterCategories();
+        renderTable();
+        attachDotFormatting('nom-transaksi');
+
+        const quickCatInput = document.getElementById('quick-cat-name');
+        if (quickCatInput && !quickCatInput.dataset.enterBound) {
+            quickCatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCategoryQuick();
+                }
+            });
+            quickCatInput.dataset.enterBound = '1';
+        }
+        
+        // Tambahkan auto filter saat input tanggal berubah
+        document.getElementById('filter-start').addEventListener('change', renderTable);
+        document.getElementById('filter-end').addEventListener('change', renderTable);
+        document.getElementById('filter-category').addEventListener('change', renderTable);
+    }
+
+    window.switchType = function(type) {
+        currentType = type;
+        const btnSave = document.getElementById('btn-save');
+        const tabMasuk = document.getElementById('tab-masuk');
+        const tabKeluar = document.getElementById('tab-keluar');
+
+        if (type === 'masuk') {
+            tabMasuk.className = "px-4 py-1 text-xs font-bold rounded-md bg-white shadow-sm text-green-600";
+            tabKeluar.className = "px-4 py-1 text-xs font-bold rounded-md text-gray-500";
+            btnSave.className = "bg-green-600 text-white w-full h-10 rounded-lg hover:bg-green-700 font-bold transition text-xs";
+        } else {
+            tabKeluar.className = "px-4 py-1 text-xs font-bold rounded-md bg-white shadow-sm text-red-600";
+            tabMasuk.className = "px-4 py-1 text-xs font-bold rounded-md text-gray-500";
+            btnSave.className = "bg-red-600 text-white w-full h-10 rounded-lg hover:bg-red-700 font-bold transition text-xs";
+        }
+        updateCategorySelect();
+    };
+
+    function updateCategorySelect() {
+        const select = document.getElementById('kat-transaksi');
+        const cats = currentType === 'masuk' ? state.catMasuk : state.catKeluar;
+        select.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function updateFilterCategories() {
+        const select = document.getElementById('filter-category');
+        const printSelect = document.getElementById('print-category-filter');
+        const allCats = [...new Set([...state.catMasuk, ...state.catKeluar])].sort();
+        const options = '<option value="">Semua Kategori</option>' + allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+        select.innerHTML = options;
+        printSelect.innerHTML = options;
+    }
+
+    window.handleSave = function() {
+        const tgl = document.getElementById('tgl-transaksi').value;
+        const kat = document.getElementById('kat-transaksi').value;
+        const ket = document.getElementById('ket-transaksi').value;
+        const nom = parseDots(document.getElementById('nom-transaksi').value);
+
+        if (!tgl || isNaN(nom)) return alert("Lengkapi Tanggal dan Nominal!");
+
+        // Gunakan ID sebagai string untuk keamanan event binding
+        const newId = "tx_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+        state.transactions.push({
+            id: newId,
+            tgl, kat, ket: ket || "-", nom, tipe: currentType
+        });
+        
+        saveToLocal();
+        renderTable();
+        document.getElementById('ket-transaksi').value = '';
+        document.getElementById('nom-transaksi').value = '';
+    };
+
+    window.renderTable = function() {
+        const start = document.getElementById('filter-start').value;
+        const end = document.getElementById('filter-end').value;
+        const category = document.getElementById('filter-category').value;
+        
+        // Validasi tanggal
+        if (start && end && start > end) {
+            alert("Tanggal mulai tidak boleh lebih besar dari tanggal akhir!");
+            return;
+        }
+        
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+
+        // Urutkan ASC (dari lama ke baru) untuk menghitung saldo berjalan
+        const sorted = [...state.transactions].sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+        let runningBalance = 0, tIn = 0, tOut = 0;
+
+        const calculated = sorted.map(tx => {
+            if (tx.tipe === 'masuk') { runningBalance += tx.nom; tIn += tx.nom; }
+            else { runningBalance -= tx.nom; tOut += tx.nom; }
+            return { ...tx, currentBalance: runningBalance };
+        });
+
+        // Filter dan Render DESC (terbaru di atas untuk tampilan pengguna)
+        calculated.filter(tx => (!start || tx.tgl >= start) && (!end || tx.tgl <= end) && (!category || tx.kat === category))
+        .sort((a,b) => new Date(b.tgl) - new Date(a.tgl) || (b.id > a.id ? 1 : -1))
+        .forEach(tx => {
+            const row = document.createElement('tr');
+            row.className = 'border-b hover:bg-gray-700 transition font-medium text-gray-200';
+            const isIn = tx.tipe === 'masuk';
+            
+            // Perhatikan penggunaan tanda kutip '${tx.id}' agar ID dilempar sebagai string
+            row.innerHTML = `
+                <td class="p-3 text-gray-300 font-mono text-xs">${tx.tgl}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isIn ? 'bg-green-900 text-green-300':'bg-red-900 text-red-300'}">${tx.kat}</span></td>
+                <td class="p-3 text-gray-200">${tx.ket}</td>
+                <td class="p-3 text-right text-green-400 font-bold">${isIn ? tx.nom.toLocaleString('id-ID') : '-'}</td>
+                <td class="p-3 text-right text-red-400 font-bold">${!isIn ? tx.nom.toLocaleString('id-ID') : '-'}</td>
+                <td class="p-3 text-right bg-blue-900 text-blue-300 font-bold">${tx.currentBalance.toLocaleString('id-ID')}</td>
+                <td class="p-3 no-print text-center">
+                    <div class="flex justify-center items-center gap-2">
+                         <button onclick="editTx('${tx.id}')" class="bg-blue-50 text-blue-600 px-3 py-1 rounded hover:bg-blue-600 hover:text-white transition text-[10px] font-bold uppercase">Ubah</button>
+                         <button onclick="deleteTx('${tx.id}')" class="bg-red-50 text-red-600 px-3 py-1 rounded hover:bg-red-600 hover:text-white transition text-[10px] font-bold uppercase">Hapus</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        document.getElementById('display-masuk').innerText = 'Rp ' + tIn.toLocaleString('id-ID');
+        document.getElementById('display-keluar').innerText = 'Rp ' + tOut.toLocaleString('id-ID');
+        document.getElementById('display-saldo').innerText = 'Rp ' + runningBalance.toLocaleString('id-ID');
+    };
+
+    // Fungsi Edit Global
+    window.editTx = function(targetId) {
+        const idx = state.transactions.findIndex(t => t.id === targetId);
+        if (idx === -1) return alert("Data tidak ditemukan! (ID: " + targetId + ")");
+
+        const tx = state.transactions[idx];
+        
+        // Prompt for new date
+        const nTgl = prompt("Ubah Tanggal (YYYY-MM-DD):", tx.tgl);
+        if (nTgl === null) return;
+        if (!nTgl.match(/^\d{4}-\d{2}-\d{2}$/)) return alert("Format tanggal harus YYYY-MM-DD!");
+
+        // Prompt for type (debit/credit)
+        const typeOptions = "1. Debit (Pemasukan)\n2. Kredit (Pengeluaran)";
+        const typeChoice = prompt("Pilih Jenis:\n" + typeOptions, tx.tipe === 'masuk' ? '1' : '2');
+        if (typeChoice === null) return;
+        const nTipe = typeChoice === '1' ? 'masuk' : 'keluar';
+        if (nTipe !== 'masuk' && nTipe !== 'keluar') return alert("Pilih 1 untuk Debit atau 2 untuk Kredit!");
+
+        // Get categories for the new type
+        const cats = nTipe === 'masuk' ? state.catMasuk : state.catKeluar;
+        const catOptions = cats.map((c, i) => `${i+1}. ${c}`).join('\n');
+        const catChoice = prompt("Pilih Kategori:\n" + catOptions, cats.indexOf(tx.kat) + 1 || 1);
+        if (catChoice === null) return;
+        const catIndex = parseInt(catChoice) - 1;
+        if (isNaN(catIndex) || catIndex < 0 || catIndex >= cats.length) return alert("Pilih kategori yang valid!");
+        const nKat = cats[catIndex];
+
+        // Prompt for new description
+        const nKet = prompt("Ubah Keterangan:", tx.ket);
+        if (nKet === null) return;
+
+        // Prompt for new amount
+        const nNomStr = prompt("Ubah Nominal (angka saja):", tx.nom);
+        if (nNomStr === null) return;
+        const nNom = parseFloat(nNomStr);
+        if (isNaN(nNom)) return alert("Input nominal harus berupa angka!");
+
+        // Simpan log audit
+        state.logs.push({
+            waktu: new Date().toLocaleString('id-ID'),
+            detail: `UBAH: [${tx.tipe.toUpperCase()}] ${tx.tgl} "${tx.ket}" ${tx.kat} Rp${tx.nom.toLocaleString()} menjadi [${nTipe.toUpperCase()}] ${nTgl} "${nKet}" ${nKat} Rp${nNom.toLocaleString()}`
+        });
+
+        // Update data
+        state.transactions[idx].tgl = nTgl;
+        state.transactions[idx].tipe = nTipe;
+        state.transactions[idx].kat = nKat;
+        state.transactions[idx].ket = nKet;
+        state.transactions[idx].nom = nNom;
+
+        saveToLocal();
+        renderTable();
+    };
+
+    // Fungsi Hapus Global
+    window.deleteTx = function(targetId) {
+        if (!confirm("Apakah Anda yakin ingin menghapus data ini secara permanen?")) return;
+        
+        const idx = state.transactions.findIndex(t => t.id === targetId);
+        if (idx === -1) return alert("Data tidak ditemukan!");
+
+        const tx = state.transactions[idx];
+        state.logs.push({
+            waktu: new Date().toLocaleString('id-ID'),
+            detail: `HAPUS: [${tx.tipe.toUpperCase()}] ${tx.ket} senilai Rp${tx.nom.toLocaleString()}`
+        });
+
+        state.transactions.splice(idx, 1);
+        
+        saveToLocal();
+        renderTable();
+    };
+
+    // Fungsi Pembantu Lainnya
+    window.showLogs = function() {
+        const modal = document.getElementById('modal-log');
+        const content = document.getElementById('log-content');
+        content.innerHTML = state.logs.length ? state.logs.map(l => `
+            <div class="p-3 bg-white border-l-4 border-amber-500 rounded shadow-sm text-[10px]">
+                <b class="text-amber-700">${l.waktu}</b>
+                <p class="mt-1 text-gray-700">${l.detail}</p>
+            </div>
+        `).reverse().join('') : '<p class="text-center py-6 text-gray-400 italic">Belum ada riwayat aktivitas.</p>';
+        modal.classList.remove('hidden');
+    };
+
+    window.closeLogs = () => document.getElementById('modal-log').classList.add('hidden');
+    
+    window.showPrintModal = function() {
+        // Update kategori options
+        updateFilterCategories();
+        
+        // Set default bulan dan tahun untuk bulan tertentu
+        const now = new Date();
+        document.getElementById('bulan-select').value = String(now.getMonth() + 1).padStart(2, '0');
+        document.getElementById('tahun-input').value = now.getFullYear();
+        
+        // Set default periode tertentu ke bulan ini
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        document.getElementById('start-date').value = firstDay.toISOString().split('T')[0];
+        document.getElementById('end-date').value = lastDay.toISOString().split('T')[0];
+        
+        // Enable/disable inputs berdasarkan radio
+        togglePrintInputs();
+        
+        document.getElementById('modal-print').classList.remove('hidden');
+    };
+
+    function togglePrintInputs() {
+        const periode = document.querySelector('input[name="periode"]:checked').value;
+        document.getElementById('bulan-select').disabled = periode !== 'bulan-tertentu';
+        document.getElementById('tahun-input').disabled = periode !== 'bulan-tertentu';
+        document.getElementById('start-date').disabled = periode !== 'tertentu';
+        document.getElementById('end-date').disabled = periode !== 'tertentu';
+    }
+
+    // Tambahkan event listener untuk radio buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        renderActiveUserLabel();
+        document.querySelectorAll('input[name="periode"]').forEach(radio => {
+            radio.addEventListener('change', togglePrintInputs);
+        });
+    });
+
+    function getPrintPeriod() {
+        const periode = document.querySelector('input[name="periode"]:checked').value;
+        let start, end;
+        
+        if (periode === 'bulan-ini') {
+            const now = new Date();
+            start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+            end = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+        } else if (periode === 'bulan-tertentu') {
+            const bulan = parseInt(document.getElementById('bulan-select').value);
+            const tahun = parseInt(document.getElementById('tahun-input').value);
+            start = `${tahun}-${String(bulan).padStart(2,'0')}-01`;
+            end = new Date(tahun, bulan, 0).toISOString().split('T')[0];
+        } else if (periode === 'tertentu') {
+            start = document.getElementById('start-date').value;
+            end = document.getElementById('end-date').value;
+        }
+        
+        return { start, end };
+    }
+
+    function getPrintFilters() {
+        const { start, end } = getPrintPeriod();
+        const category = document.getElementById('print-category-filter').value;
+        return { start, end, category };
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function buildWorksheetData(start, end, category) {
+        const sorted = [...state.transactions].sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
+        let saldoBerjalan = 0;
+
+        const calculated = sorted.map(tx => {
+            if (tx.tipe === 'masuk') saldoBerjalan += tx.nom;
+            else saldoBerjalan -= tx.nom;
+            return { ...tx, saldoBerjalan };
+        });
+
+        const rows = calculated.filter(tx =>
+            (!start || tx.tgl >= start) &&
+            (!end || tx.tgl <= end) &&
+            (!category || tx.kat === category)
+        );
+
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        rows.forEach(tx => {
+            if (tx.tipe === 'masuk') totalMasuk += tx.nom;
+            else totalKeluar += tx.nom;
+        });
+
+        const saldoAkhir = rows.length ? rows[rows.length - 1].saldoBerjalan : 0;
+        return { rows, totalMasuk, totalKeluar, saldoAkhir };
+    }
+
+    function buildWorksheetHtml(start, end, category) {
+        const { rows, totalMasuk, totalKeluar, saldoAkhir } = buildWorksheetData(start, end, category);
+        const periodText = start === end ? `Tanggal ${start}` : `Periode ${start} s/d ${end}`;
+        const categoryText = category ? `Kategori: ${category}` : 'Kategori: Semua';
+
+        const bodyRows = rows.length
+            ? rows.map((tx, idx) => {
+                const debet = tx.tipe === 'masuk' ? tx.nom.toLocaleString('id-ID') : '-';
+                const kredit = tx.tipe === 'keluar' ? tx.nom.toLocaleString('id-ID') : '-';
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${escapeHtml(tx.tgl)}</td>
+                        <td>${tx.tipe === 'masuk' ? 'DEBET' : 'KREDIT'}</td>
+                        <td>${escapeHtml(tx.kat)}</td>
+                        <td class="left">${escapeHtml(tx.ket || '-')}</td>
+                        <td>${debet}</td>
+                        <td>${kredit}</td>
+                        <td>${tx.saldoBerjalan.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+            }).join('')
+            : '<tr><td colspan="8">Tidak ada data pada periode/filter ini.</td></tr>';
+
+        return `
+            <div class="sheet">
+                <h1>LAPORAN PROVITEN PETTY CASH</h1>
+                <p>${periodText}</p>
+                <p>${categoryText}</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th>Debet (+)</th>
+                            <th>Kredit (-)</th>
+                            <th>Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bodyRows}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="left"><b>TOTAL</b></td>
+                            <td><b>${totalMasuk.toLocaleString('id-ID')}</b></td>
+                            <td><b>${totalKeluar.toLocaleString('id-ID')}</b></td>
+                            <td><b>${saldoAkhir.toLocaleString('id-ID')}</b></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        `;
+    }
+
+    window.closePrintModal = function() {
+        document.getElementById('modal-print').classList.add('hidden');
+    };
+
+    window.previewReport = function() {
+        const start = document.getElementById('filter-start').value;
+        const end = document.getElementById('filter-end').value;
+        const category = document.getElementById('filter-category').value;
+        
+        // Filter transactions
+        const filtered = state.transactions.filter(tx => 
+            (!start || tx.tgl >= start) && 
+            (!end || tx.tgl <= end) && 
+            (!category || tx.kat === category)
+        ).sort((a,b) => new Date(b.tgl) - new Date(a.tgl));
+        
+        // Calculate totals
+        let totalIn = 0, totalOut = 0;
+        filtered.forEach(tx => {
+            if (tx.tipe === 'masuk') totalIn += tx.nom;
+            else totalOut += tx.nom;
+        });
+        
+        // Generate preview content
+        const periodeText = start && end ? 
+            (start === end ? `Tanggal ${start}` : `Periode ${start} s/d ${end}`) : 
+            'Semua Periode';
+        const categoryText = category ? `Kategori: ${category}` : 'Semua Kategori';
+        
+        const content = `
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Preview Laporan Petty Cash</h3>
+                <p class="text-gray-300">${periodeText}</p>
+                <p class="text-gray-300">${categoryText}</p>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="bg-gray-700 p-4 rounded-lg text-center">
+                    <p class="text-sm text-gray-300">Total Pemasukan</p>
+                    <p class="text-lg font-bold text-green-400">Rp ${totalIn.toLocaleString('id-ID')}</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg text-center">
+                    <p class="text-sm text-gray-300">Total Pengeluaran</p>
+                    <p class="text-lg font-bold text-red-400">Rp ${totalOut.toLocaleString('id-ID')}</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg text-center">
+                    <p class="text-sm text-gray-300">Selisih</p>
+                    <p class="text-lg font-bold text-blue-400">Rp ${(totalIn - totalOut).toLocaleString('id-ID')}</p>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[600px] bg-gray-700 rounded-lg overflow-hidden">
+                    <thead class="bg-gray-600">
+                        <tr>
+                            <th class="p-3 text-xs font-bold text-gray-200 uppercase">Tanggal</th>
+                            <th class="p-3 text-xs font-bold text-gray-200 uppercase">Kategori</th>
+                            <th class="p-3 text-xs font-bold text-gray-200 uppercase">Keterangan</th>
+                            <th class="p-3 text-xs font-bold text-gray-200 uppercase text-right">Debet</th>
+                            <th class="p-3 text-xs font-bold text-gray-200 uppercase text-right">Kredit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(tx => `
+                            <tr class="border-b border-gray-600">
+                                <td class="p-3 text-gray-300 text-sm">${tx.tgl}</td>
+                                <td class="p-3">
+                                    <span class="px-2 py-1 rounded text-xs font-bold ${tx.tipe === 'masuk' ? 'bg-green-900 text-green-300':'bg-red-900 text-red-300'}">${tx.kat}</span>
+                                </td>
+                                <td class="p-3 text-gray-200 text-sm">${tx.ket}</td>
+                                <td class="p-3 text-right text-green-400 font-bold">${tx.tipe === 'masuk' ? tx.nom.toLocaleString('id-ID') : '-'}</td>
+                                <td class="p-3 text-right text-red-400 font-bold">${tx.tipe === 'keluar' ? tx.nom.toLocaleString('id-ID') : '-'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+            
+            ${filtered.length === 0 ? '<p class="text-center text-gray-400 mt-4">Tidak ada data untuk kriteria yang dipilih.</p>' : ''}
+        `;
+        
+        document.getElementById('preview-content').innerHTML = content;
+        document.getElementById('modal-preview').classList.remove('hidden');
+    };
+
+    window.closePreviewModal = function() {
+        document.getElementById('modal-preview').classList.add('hidden');
+    };
+
+    window.exportPDF = function() {
+        const { start, end, category } = getPrintFilters();
+        const wrapper = document.createElement('div');
+        wrapper.style.padding = '12px';
+        wrapper.innerHTML = `
+            <style>
+                .sheet { font-family: Arial, sans-serif; color: #111; }
+                .sheet h1 { margin: 0 0 6px; font-size: 16px; text-align: center; }
+                .sheet p { margin: 0 0 4px; font-size: 11px; text-align: center; }
+                .sheet table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                .sheet th, .sheet td { border: 1px solid #333; padding: 6px; font-size: 10px; text-align: center; }
+                .sheet td.left { text-align: left; }
+                .sheet tfoot td { background: #f3f4f6; }
+            </style>
+            ${buildWorksheetHtml(start, end, category)}
+        `;
+
+        const opt = {
+            margin: 0.25,
+            filename: `Worksheet_Kas_${start}_${end}${category ? '_' + category.replace(/\s+/g, '_') : ''}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+        };
+
+        html2pdf().set(opt).from(wrapper).save();
+    };
+
+    window.printReport = function() {
+        const { start, end, category } = getPrintFilters();
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) return alert('Popup cetak diblokir browser. Izinkan popup lalu coba lagi.');
+
+        const worksheetBody = buildWorksheetHtml(start, end, category);
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+                <meta charset="UTF-8" />
+                <title>Worksheet Petty Cash</title>
+                <style>
+                    @page { size: A4 landscape; margin: 10mm; }
+                    body { font-family: Arial, sans-serif; color: #111; margin: 0; }
+                    .sheet h1 { margin: 0 0 6px; font-size: 16px; text-align: center; }
+                    .sheet p { margin: 0 0 4px; font-size: 11px; text-align: center; }
+                    .sheet table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                    .sheet th, .sheet td { border: 1px solid #333; padding: 6px; font-size: 10px; text-align: center; }
+                    .sheet td.left { text-align: left; }
+                    .sheet tfoot td { background: #f3f4f6; }
+                </style>
+            </head>
+            <body>
+                ${worksheetBody}
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => {
+            printWindow.print();
+        }, 200);
+    };
+    window.logout = () => {
+        if (hasSuiteAuth()) {
+            location.href = 'index.html';
+            return;
+        }
+        location.reload();
+    };
+    
+    window.exportData = function() {
+        const blob = new Blob([JSON.stringify(state)], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `KAS_BACKUP_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    };
+
+    window.importData = function() {
+        const i = document.createElement('input');
+        i.type = 'file';
+        i.onchange = e => {
+            const r = new FileReader();
+            r.onload = x => {
+                try {
+                    const imported = JSON.parse(x.target.result);
+                    if (imported.transactions) {
+                        state = normalizeState(imported);
+                        saveToLocal();
+                        location.reload();
+                    } else { throw new Error(); }
+                } catch(e) { alert("File backup tidak valid!"); }
+            };
+            r.readAsText(e.target.files[0]);
+        };
+        i.click();
+    };
+
+    window.addCategoryQuick = function() {
+        const input = document.getElementById('quick-cat-name');
+        const newName = input.value.trim();
+        if (!newName) return alert('Nama kategori tidak boleh kosong.');
+
+        const list = currentType === 'masuk' ? state.catMasuk : state.catKeluar;
+        const exists = list.some(c => c.toLowerCase() === newName.toLowerCase());
+        if (exists) return alert('Kategori sudah ada.');
+
+        list.push(newName);
+        saveToLocal();
+        updateCategorySelect();
+        updateFilterCategories();
+        input.value = '';
+    };
+
+    window.removeCategoryQuick = function() {
+        const select = document.getElementById('kat-transaksi');
+        const input = document.getElementById('quick-cat-name');
+        const targetName = (input.value || '').trim() || select.value;
+        if (!targetName) return alert('Isi nama kategori atau pilih kategori yang akan dihapus.');
+
+        if (!confirm(`Hapus kategori "${targetName}" dari ${currentType === 'masuk' ? 'Uang Masuk' : 'Uang Keluar'}?`)) return;
+
+        const isUsed = state.transactions.some(tx => tx.tipe === currentType && tx.kat.toLowerCase() === targetName.toLowerCase());
+        if (isUsed) return alert('Kategori tidak bisa dihapus karena sudah dipakai pada transaksi.');
+
+        const list = currentType === 'masuk' ? state.catMasuk : state.catKeluar;
+        const idx = list.findIndex(c => c.toLowerCase() === targetName.toLowerCase());
+        if (idx === -1) return alert('Kategori tidak ditemukan.');
+
+        list.splice(idx, 1);
+        saveToLocal();
+        updateCategorySelect();
+        updateFilterCategories();
+        input.value = '';
+    };
+    
+    window.changePassword = function() {
+        const o = prompt("Masukkan Password Saat Ini:");
+        if (o === state.password) {
+            const n = prompt("Masukkan Password Baru:");
+            if (n) {
+                state.password = n;
+                saveToLocal();
+                alert("Password berhasil diperbarui!");
+            }
+        } else if (o !== null) {
+            alert("Password salah!");
+        }
+    };
+
+    if (hasSuiteAuth()) {
+        openMainApp();
+    }
+</script>
+</body>
+</html>

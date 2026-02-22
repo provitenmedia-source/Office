@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proviten App Launcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
+    :root {
+      --ui-radius: 14px;
+      --ui-font-sm: 0.875rem;
+      --ui-font-md: 1rem;
+      --ui-font-lg: 1.25rem;
+      --ui-line: 1.5;
+    }
+    :root {
+      --title-from: #93c5fd;
+      --title-via: #67e8f9;
+      --title-to: #c4b5fd;
+    }
+    body {
+      line-height: var(--ui-line);
+      letter-spacing: .01em;
+    }
+    body.ui-compact {
+      --ui-radius: 12px;
+      --ui-font-sm: 0.8125rem;
+      --ui-font-md: 0.9375rem;
+      --ui-font-lg: 1.125rem;
+      --ui-line: 1.4;
+    }
+    h1, h2, h3 {
+      letter-spacing: .01em;
+    }
+    input, button, select, textarea {
+      font-size: var(--ui-font-sm);
+    }
+    .rounded-xl, .rounded-2xl, .rounded-lg {
+      border-radius: var(--ui-radius) !important;
+    }
+    body.theme-day {
+      --title-from: #2563eb;
+      --title-via: #0891b2;
+      --title-to: #7c3aed;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes softFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    }
+    @keyframes toastProgress {
+      from { transform: scaleX(1); opacity: .95; }
+      to { transform: scaleX(0); opacity: .55; }
+    }
+    .animate-fade-up {
+      animation: fadeUp .45s ease-out both;
+    }
+    .animate-float {
+      animation: softFloat 6s ease-in-out infinite;
+    }
+    .toast-enter {
+      animation: toastIn .22s ease-out forwards;
+    }
+    .toast-exit {
+      animation: toastOut .18s ease-in forwards;
+    }
+    .toast-progress-run {
+      animation: toastProgress 2.2s linear forwards;
+    }
+    .stagger-1 { animation-delay: .05s; }
+    .stagger-2 { animation-delay: .12s; }
+    .stagger-3 { animation-delay: .19s; }
+    .title-gradient {
+      background-image: linear-gradient(to right, var(--title-from), var(--title-via), var(--title-to));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .neon-title {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      text-rendering: optimizeLegibility;
+      -webkit-text-stroke: 0.35px rgba(147, 197, 253, 0.6);
+      text-shadow:
+        0 0 4px rgba(103, 232, 249, 0.45),
+        0 0 10px rgba(59, 130, 246, 0.3),
+        0 0 16px rgba(124, 58, 237, 0.22);
+    }
+    body.theme-day .glass-panel {
+      background-color: rgba(248, 250, 252, 0.78);
+      border-color: rgba(203, 213, 225, 0.9);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+    body.theme-day .glass-panel p,
+    body.theme-day .glass-panel label,
+    body.theme-day .glass-panel .text-slate-300,
+    body.theme-day .glass-panel .text-slate-400 {
+      color: #334155 !important;
+    }
+    body.theme-day .glass-panel .text-blue-200 {
+      color: #1d4ed8 !important;
+    }
+    body.theme-day .app-card {
+      background-color: rgba(241, 245, 249, 0.95);
+      border-color: #cbd5e1;
+    }
+    .launcher-welcome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,0.9vw,10px);letter-spacing:0;text-align:center;display:block;width:100%;margin:0 auto}
+    .app-launcher-logo{display:block;margin:0 auto 4px;width:220px;height:220px;object-fit:contain;border-radius:12px;opacity:0}
+    /* Fade-in animation (run once) for logo and caption */
+    .app-launcher-logo.animate{animation:fade-in-logo .9s ease-out forwards}
+    @keyframes fade-in-logo{
+      0%{opacity:0;transform:translateY(-12px) scale(.98)}
+      100%{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .logo-caption{color:#ff8a00;font-weight:800;margin-top:8px;margin-bottom:28px;letter-spacing:0.12em;text-align:center;font-size:clamp(28px,5.2vw,44px);opacity:0;animation:fade-in-text 1s ease-out forwards;animation-delay:.28s;font-family:'Audiowide',Orbitron,sans-serif;display:inline-block;padding:10px 18px;background:linear-gradient(180deg,rgba(0,0,0,0.12),rgba(0,0,0,0.06));border-radius:10px;border:1px solid rgba(255,138,0,0.14);box-shadow:0 6px 20px rgba(255,138,0,0.10),0 0 16px rgba(255,160,64,0.08);text-shadow:0 0 6px rgba(255,160,64,0.85),0 0 18px rgba(255,120,20,0.5),0 4px 12px rgba(0,0,0,0.35)}
+    @keyframes fade-in-text{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen relative overflow-x-hidden">
+  <div id="toast-message" class="hidden fixed top-4 right-4 z-[70] max-w-xs rounded-xl px-4 py-3 text-sm shadow-2xl shadow-black/50 overflow-hidden relative">
+    <div id="toast-progress" class="absolute left-0 bottom-0 h-0.5 w-full bg-white/60 origin-left"></div>
+    <div class="relative z-10 flex items-start gap-2">
+      <span id="toast-icon" class="font-bold leading-none mt-0.5"></span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -top-28 -left-24 w-96 h-96 bg-blue-600/20 blur-3xl rounded-full animate-float glow-1"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 bg-violet-600/20 blur-3xl rounded-full animate-float glow-2" style="animation-delay:1.4s"></div>
+    <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-cyan-600/20 blur-3xl rounded-full animate-float glow-3" style="animation-delay:.8s"></div>
+  </div>
+
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="login-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%">
+      <img src="../assets/Logo P Golden.png" alt="App Logo" class="app-launcher-logo animate" id="app-logo" onerror="this.style.display='none';console.warn('Logo not found:', this.src)" />
+      <div class="logo-caption">THE PROVITEN</div>
+      <div id="login-card" class="glass-panel w-full max-w-md bg-slate-900/75 backdrop-blur-xl border border-slate-700/70 rounded-2xl p-7 shadow-2xl shadow-black/40 animate-fade-up">
+      <p class="text-[11px] text-blue-200 mb-2 uppercase launcher-welcome">WELCOME TO PROVITEN MANAGEMENT INFORMATION SYSTEM.</p>
+      <h1 class="title-gradient neon-title text-xl md:text-2xl font-bold mb-2 whitespace-nowrap">PROVITEN APP LAUNCHER</h1>
+      <p class="text-sm text-slate-300 mb-5 text-center">Masukkan username dan password untuk memilih aplikasi.</p>
+      <input id="launcher-username" type="text" class="w-full bg-slate-800/90 border border-slate-600 rounded-xl p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Username" />
+      <input id="launcher-password" type="password" class="w-full bg-slate-800/90 border border-slate-600 rounded-xl p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password" />
+      <button id="btn-launcher-login" class="w-full bg-gradient-to-r from-blue-700 to-violet-700 hover:from-blue-600 hover:to-violet-600 rounded-xl p-3 font-semibold transition-all">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu-view" class="hidden min-h-screen p-6">
+    <div id="menu-panel" class="glass-panel max-w-5xl mx-auto bg-slate-900/65 backdrop-blur-xl border border-slate-700/70 rounded-2xl p-6 md:p-8 shadow-2xl shadow-black/40 animate-fade-up">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-7">
+        <div>
+          <h2 class="title-gradient text-3xl font-extrabold">Pilih Aplikasi</h2>
+          <p class="text-sm text-slate-300 mt-1">Login sekali, lalu pilih aplikasi yang ingin digunakan.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-toggle-density" class="bg-slate-700/90 hover:bg-slate-600 rounded-xl px-4 py-2 font-semibold transition">Compact UI</button>
+          <button id="btn-change-suite-password" class="bg-purple-700/90 hover:bg-purple-600 rounded-xl px-4 py-2 font-semibold transition">Ubah Password</button>
+          <button id="btn-logout-suite" class="bg-red-700/90 hover:bg-red-600 rounded-xl px-4 py-2 font-semibold transition">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <a href="PettyCash.html" class="app-card group block bg-slate-900/80 border border-slate-700 rounded-2xl p-5 hover:border-blue-400 hover:-translate-y-0.5 transition-all animate-fade-up stagger-1">
+          <div class="w-11 h-11 rounded-xl bg-green-500/20 border border-green-400/40 flex items-center justify-center text-xl mb-3">💵</div>
+          <h3 class="text-lg font-bold text-green-300">Petty Cash</h3>
+          <p class="text-sm text-slate-300 mt-1">Kelola kas masuk/keluar harian.</p>
+          <p class="text-xs text-slate-400 mt-3 group-hover:text-blue-300 transition">Buka aplikasi →</p>
+        </a>
+        <a href="Cashflow.html" class="app-card group block bg-slate-900/80 border border-slate-700 rounded-2xl p-5 hover:border-blue-400 hover:-translate-y-0.5 transition-all animate-fade-up stagger-2">
+          <div class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-xl mb-3">📈</div>
+          <h3 class="text-lg font-bold text-cyan-300">Project Cashflow</h3>
+          <p class="text-sm text-slate-300 mt-1">Kelola arus kas proyek.</p>
+          <p class="text-xs text-slate-400 mt-3 group-hover:text-blue-300 transition">Buka aplikasi →</p>
+        </a>
+        <a href="RabProviten.html" class="app-card group block bg-slate-900/80 border border-slate-700 rounded-2xl p-5 hover:border-blue-400 hover:-translate-y-0.5 transition-all animate-fade-up stagger-3">
+          <div class="w-11 h-11 rounded-xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-xl mb-3">📋</div>
+          <h3 class="text-lg font-bold text-violet-300">RAB Proviten</h3>
+          <p class="text-sm text-slate-300 mt-1">Kelola rencana anggaran belanja proyek.</p>
+          <p class="text-xs text-slate-400 mt-3 group-hover:text-blue-300 transition">Buka aplikasi →</p>
+        </a>
+      </div>
+
+      <div class="mt-6 app-card bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-blue-300">Daftar User Masuk</h3>
+          <span id="active-user-label" class="text-xs text-slate-300"></span>
+        </div>
+        <div id="login-user-list" class="text-sm text-slate-300 space-y-1"></div>
+      </div>
+
+      <div class="mt-4 app-card bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+        <h3 class="text-base font-bold text-violet-300 mb-3">Kelola User</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input id="new-user-username" type="text" class="bg-slate-800/90 border border-slate-600 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="Username baru" />
+          <input id="new-user-password" type="password" class="bg-slate-800/90 border border-slate-600 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="Password user" />
+          <button id="btn-add-user" class="bg-violet-700/90 hover:bg-violet-600 rounded-xl px-4 py-2 font-semibold transition">Tambah User</button>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button id="btn-export-users" class="bg-sky-700/90 hover:bg-sky-600 rounded-xl px-3 py-1.5 text-xs font-semibold transition">Export User</button>
+          <button id="btn-import-users" class="bg-indigo-700/90 hover:bg-indigo-600 rounded-xl px-3 py-1.5 text-xs font-semibold transition">Import User</button>
+          <input id="input-import-users" type="file" accept="application/json" class="hidden" />
+        </div>
+        <div id="user-account-list" class="mt-3 text-sm text-slate-300 space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="password-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div id="password-modal-card" class="glass-panel w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-700/70 rounded-2xl p-6 shadow-2xl shadow-black/50 animate-fade-up">
+      <h3 class="text-lg font-bold text-blue-300 mb-1">Ubah Password Launcher</h3>
+      <p class="text-sm text-slate-300 mb-4">Masukkan password lama dan password baru.</p>
+
+      <label class="block text-xs text-slate-300 mb-1">Password Lama</label>
+      <input id="old-password-input" type="password" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password lama" />
+
+      <label class="block text-xs text-slate-300 mb-1">Password Baru</label>
+      <input id="new-password-input" type="password" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 4 karakter" />
+
+      <label class="block text-xs text-slate-300 mb-1">Konfirmasi Password Baru</label>
+      <input id="confirm-password-input" type="password" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi password baru" />
+
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cancel-password" class="bg-slate-700 hover:bg-slate-600 rounded-xl px-4 py-2 font-semibold transition">Batal</button>
+        <button id="btn-save-password" class="bg-purple-700 hover:bg-purple-600 rounded-xl px-4 py-2 font-semibold transition">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reset-user-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div id="reset-user-modal-card" class="glass-panel w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-700/70 rounded-2xl p-6 shadow-2xl shadow-black/50 animate-fade-up">
+      <h3 class="text-lg font-bold text-amber-300 mb-1">Reset Password User</h3>
+      <p class="text-sm text-slate-300 mb-4">Atur password baru untuk user <span id="reset-user-target" class="text-amber-300 font-semibold"></span>.</p>
+
+      <label class="block text-xs text-slate-300 mb-1">Password Baru</label>
+      <input id="reset-user-password-input" type="password" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Minimal 4 karakter" />
+
+      <label class="block text-xs text-slate-300 mb-1">Konfirmasi Password Baru</label>
+      <input id="reset-user-confirm-input" type="password" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ulangi password baru" />
+
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cancel-reset-user" class="bg-slate-700 hover:bg-slate-600 rounded-xl px-4 py-2 font-semibold transition">Batal</button>
+        <button id="btn-save-reset-user" class="bg-amber-700 hover:bg-amber-600 rounded-xl px-4 py-2 font-semibold transition">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUITE_AUTH_KEY = 'proviten_suite_auth';
+    const SUITE_AUTH_USER_KEY = 'proviten_suite_auth_user';
+    const SUITE_USERS_KEY = 'proviten_suite_users';
+    const SUITE_LOGIN_LOG_KEY = 'proviten_suite_login_log';
+    const SUITE_LOGIN_FAIL_STATE_KEY = 'proviten_suite_login_fail_state';
+    const SUITE_UI_DENSITY_KEY = 'proviten_suite_ui_density';
+
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOGIN_COOLDOWN_MS = 10_000;
+
+    const el = {
+      loginView: document.getElementById('login-view'),
+      menuView: document.getElementById('menu-view'),
+      launcherUsername: document.getElementById('launcher-username'),
+      launcherPassword: document.getElementById('launcher-password'),
+      btnLogin: document.getElementById('btn-launcher-login'),
+      btnLogout: document.getElementById('btn-logout-suite'),
+      btnChangePassword: document.getElementById('btn-change-suite-password'),
+      btnToggleDensity: document.getElementById('btn-toggle-density'),
+      activeUserLabel: document.getElementById('active-user-label'),
+      loginUserList: document.getElementById('login-user-list'),
+      newUserUsername: document.getElementById('new-user-username'),
+      newUserPassword: document.getElementById('new-user-password'),
+      btnAddUser: document.getElementById('btn-add-user'),
+      btnExportUsers: document.getElementById('btn-export-users'),
+      btnImportUsers: document.getElementById('btn-import-users'),
+      inputImportUsers: document.getElementById('input-import-users'),
+      userAccountList: document.getElementById('user-account-list'),
+      modal: document.getElementById('password-modal'),
+      oldPwd: document.getElementById('old-password-input'),
+      newPwd: document.getElementById('new-password-input'),
+      confirmPwd: document.getElementById('confirm-password-input'),
+      btnCancelPwd: document.getElementById('btn-cancel-password'),
+      btnSavePwd: document.getElementById('btn-save-password'),
+      resetUserModal: document.getElementById('reset-user-modal'),
+      resetUserTarget: document.getElementById('reset-user-target'),
+      resetUserPwd: document.getElementById('reset-user-password-input'),
+      resetUserConfirmPwd: document.getElementById('reset-user-confirm-input'),
+      btnCancelResetUser: document.getElementById('btn-cancel-reset-user'),
+      btnSaveResetUser: document.getElementById('btn-save-reset-user'),
+      toastMessage: document.getElementById('toast-message'),
+      toastIcon: document.getElementById('toast-icon'),
+      toastText: document.getElementById('toast-text'),
+      toastProgress: document.getElementById('toast-progress')
+    };
+
+    let resetPasswordTargetUser = '';
+    let toastTimer = null;
+    let toastHideTimer = null;
+    let loginCooldownInterval = null;
+
+    const TOAST_BASE_CLASSES = 'fixed top-4 right-4 z-[70] max-w-xs rounded-xl px-4 py-3 text-sm shadow-2xl shadow-black/50 overflow-hidden relative';
+    const TOAST_SUCCESS_CLASSES = 'bg-emerald-700/95 border border-emerald-400/50 text-emerald-50';
+    const TOAST_ERROR_CLASSES = 'bg-red-700/95 border border-red-400/50 text-red-50';
+
+    function showToast(message, type = 'success') {
+      if (!el.toastMessage) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      if (toastHideTimer) clearTimeout(toastHideTimer);
+      const variantClass = type === 'error' ? TOAST_ERROR_CLASSES : TOAST_SUCCESS_CLASSES;
+      el.toastMessage.className = `${TOAST_BASE_CLASSES} ${variantClass}`;
+      if (el.toastIcon) {
+        el.toastIcon.textContent = type === 'error' ? '⚠' : '✓';
+      }
+      if (el.toastText) {
+        el.toastText.textContent = message;
+      }
+      el.toastMessage.classList.remove('hidden');
+      void el.toastMessage.offsetWidth;
+      el.toastMessage.classList.remove('toast-exit');
+      el.toastMessage.classList.add('toast-enter');
+      if (el.toastProgress) {
+        el.toastProgress.classList.remove('toast-progress-run');
+        void el.toastProgress.offsetWidth;
+        el.toastProgress.classList.add('toast-progress-run');
+      }
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 2200);
+    }
+
+    function hideToast() {
+      if (!el.toastMessage || el.toastMessage.classList.contains('hidden')) return;
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      if (toastHideTimer) {
+        clearTimeout(toastHideTimer);
+        toastHideTimer = null;
+      }
+      el.toastMessage.classList.remove('toast-enter');
+      el.toastMessage.classList.add('toast-exit');
+      if (el.toastProgress) {
+        el.toastProgress.classList.remove('toast-progress-run');
+      }
+      toastHideTimer = setTimeout(() => {
+        el.toastMessage.classList.add('hidden');
+        el.toastMessage.classList.remove('toast-exit');
+        toastHideTimer = null;
+      }, 190);
+    }
+
+    function getUsers() {
+      const defaultUsers = [{ username: 'admin', password: 'admin' }];
+      const raw = localStorage.getItem(SUITE_USERS_KEY);
+      if (!raw) {
+        localStorage.setItem(SUITE_USERS_KEY, JSON.stringify(defaultUsers));
+        return defaultUsers;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
+        const normalized = parsed
+          .map(user => ({
+            username: String(user?.username || '').trim(),
+            password: String(user?.password || '')
+          }))
+          .filter(user => user.username && user.password);
+        if (!normalized.length) throw new Error();
+        return normalized;
+      } catch {
+        localStorage.setItem(SUITE_USERS_KEY, JSON.stringify(defaultUsers));
+        return defaultUsers;
+      }
+    }
+
+    function getUiDensity() {
+      const raw = localStorage.getItem(SUITE_UI_DENSITY_KEY);
+      return raw === 'compact' ? 'compact' : 'normal';
+    }
+
+    function updateDensityButton(mode = getUiDensity()) {
+      if (!el.btnToggleDensity) return;
+      el.btnToggleDensity.textContent = mode === 'compact' ? 'Normal UI' : 'Compact UI';
+    }
+
+    function applyUiDensity(mode, persist = true) {
+      const normalizedMode = mode === 'compact' ? 'compact' : 'normal';
+      document.body.classList.toggle('ui-compact', normalizedMode === 'compact');
+      if (persist) localStorage.setItem(SUITE_UI_DENSITY_KEY, normalizedMode);
+      updateDensityButton(normalizedMode);
+    }
+
+    function toggleUiDensity() {
+      const nextMode = getUiDensity() === 'compact' ? 'normal' : 'compact';
+      applyUiDensity(nextMode, true);
+      showToast(nextMode === 'compact' ? 'Mode Compact UI aktif.' : 'Mode Normal UI aktif.', 'success');
+    }
+
+    function getLoginFailState() {
+      const raw = localStorage.getItem(SUITE_LOGIN_FAIL_STATE_KEY);
+      if (!raw) return { count: 0, lockedUntil: 0 };
+      try {
+        const parsed = JSON.parse(raw);
+        const count = Number(parsed?.count) || 0;
+        const lockedUntil = Number(parsed?.lockedUntil) || 0;
+        return { count, lockedUntil };
+      } catch {
+        return { count: 0, lockedUntil: 0 };
+      }
+    }
+
+    function saveLoginFailState(state) {
+      localStorage.setItem(SUITE_LOGIN_FAIL_STATE_KEY, JSON.stringify(state));
+    }
+
+    function getLockRemainingMs() {
+      const state = getLoginFailState();
+      return Math.max(0, state.lockedUntil - Date.now());
+    }
+
+    function clearLoginFailState() {
+      saveLoginFailState({ count: 0, lockedUntil: 0 });
+    }
+
+    function registerLoginFailure() {
+      const state = getLoginFailState();
+      const remainingMs = Math.max(0, state.lockedUntil - Date.now());
+      if (remainingMs > 0) return { locked: true, remainingMs, attemptsLeft: 0 };
+
+      const nextCount = (state.count || 0) + 1;
+      if (nextCount >= MAX_LOGIN_ATTEMPTS) {
+        const lockedUntil = Date.now() + LOGIN_COOLDOWN_MS;
+        saveLoginFailState({ count: 0, lockedUntil });
+        return { locked: true, remainingMs: LOGIN_COOLDOWN_MS, attemptsLeft: 0 };
+      }
+
+      saveLoginFailState({ count: nextCount, lockedUntil: 0 });
+      return { locked: false, remainingMs: 0, attemptsLeft: Math.max(0, MAX_LOGIN_ATTEMPTS - nextCount) };
+    }
+
+    function updateLoginButtonState() {
+      const remainingMs = getLockRemainingMs();
+      if (remainingMs > 0) {
+        const seconds = Math.ceil(remainingMs / 1000);
+        el.btnLogin.disabled = true;
+        el.btnLogin.textContent = `Coba lagi (${seconds}s)`;
+        el.btnLogin.classList.add('opacity-70', 'cursor-not-allowed');
+      } else {
+        el.btnLogin.disabled = false;
+        el.btnLogin.textContent = 'Masuk';
+        el.btnLogin.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+    }
+
+    function startCooldownWatcher() {
+      if (loginCooldownInterval) {
+        clearInterval(loginCooldownInterval);
+        loginCooldownInterval = null;
+      }
+      updateLoginButtonState();
+      if (getLockRemainingMs() <= 0) return;
+
+      loginCooldownInterval = setInterval(() => {
+        updateLoginButtonState();
+        if (getLockRemainingMs() <= 0) {
+          clearInterval(loginCooldownInterval);
+          loginCooldownInterval = null;
+          clearLoginFailState();
+          updateLoginButtonState();
+          showToast('Login bisa dicoba kembali.', 'success');
+        }
+      }, 250);
+    }
+
+    function exportUsers() {
+      const users = getUsers();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        users
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      anchor.href = url;
+      anchor.download = `proviten-users-${timestamp}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Export user berhasil (${users.length} user).`, 'success');
+    }
+
+    function normalizeImportedUsers(data) {
+      const source = Array.isArray(data) ? data : data?.users;
+      if (!Array.isArray(source)) return [];
+
+      const unique = new Map();
+      source.forEach((user) => {
+        const username = String(user?.username || '').trim();
+        const password = String(user?.password || '');
+        if (!username || password.length < 1) return;
+        const key = username.toLowerCase();
+        if (!unique.has(key)) unique.set(key, { username, password });
+      });
+      return Array.from(unique.values());
+    }
+
+    function importUsersFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const importedUsers = normalizeImportedUsers(parsed);
+          if (!importedUsers.length) {
+            showToast('File import tidak valid atau kosong.', 'error');
+            return;
+          }
+
+          saveUsers(importedUsers);
+          renderUserAccounts();
+
+          const currentUser = getCurrentUser();
+          const stillExists = importedUsers.some(user => user.username === currentUser);
+          if (!stillExists) {
+            setAuthed(false);
+            showToast('Import berhasil. User aktif tidak ada di file, silakan login ulang.', 'error');
+            showLogin();
+            return;
+          }
+
+          showToast(`Import user berhasil (${importedUsers.length} user).`, 'success');
+        } catch {
+          showToast('Gagal membaca file JSON user.', 'error');
+        } finally {
+          el.inputImportUsers.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('Gagal membaca file import.', 'error');
+        el.inputImportUsers.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(SUITE_USERS_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      return sessionStorage.getItem(SUITE_AUTH_USER_KEY) || '';
+    }
+
+    function getLoginLog() {
+      const raw = localStorage.getItem(SUITE_LOGIN_LOG_KEY);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLoginLog(log) {
+      localStorage.setItem(SUITE_LOGIN_LOG_KEY, JSON.stringify(log));
+    }
+
+    function addLoginRecord(username) {
+      const log = getLoginLog();
+      log.push({ username, time: new Date().toISOString() });
+      if (log.length > 30) log.shift();
+      saveLoginLog(log);
+    }
+
+    function renderLoginUserList() {
+      const log = getLoginLog().slice().reverse();
+      if (log.length === 0) {
+        el.loginUserList.innerHTML = '<p class="text-slate-400 text-xs">Belum ada user yang masuk.</p>';
+      } else {
+        el.loginUserList.innerHTML = log.map((entry, idx) => {
+          const waktu = new Date(entry.time).toLocaleString('id-ID');
+          return `<p class="text-xs"><span class="text-blue-300">${idx + 1}.</span> ${entry.username} <span class="text-slate-400">(${waktu})</span></p>`;
+        }).join('');
+      }
+      const current = getCurrentUser();
+      el.activeUserLabel.textContent = current ? `Aktif: ${current}` : '';
+    }
+
+    function showUserManageError(msg) {
+      showToast(msg, 'error');
+    }
+
+    function renderUserAccounts() {
+      const users = getUsers();
+      const currentUser = getCurrentUser();
+      el.userAccountList.innerHTML = users.map((user) => {
+        const isCurrent = user.username === currentUser;
+        const badge = isCurrent
+          ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300">aktif</span>'
+          : '';
+        const disableDelete = users.length <= 1 || isCurrent;
+        const deleteClass = disableDelete
+          ? 'bg-slate-700/60 text-slate-400 cursor-not-allowed'
+          : 'bg-red-700/90 hover:bg-red-600';
+
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-800/60 border border-slate-700 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-slate-100 truncate">${user.username}</span>
+              ${badge}
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="btn-reset-user rounded-lg px-3 py-1 text-xs font-semibold transition bg-amber-700/90 hover:bg-amber-600" data-username="${user.username}">Reset Password</button>
+              <button class="btn-delete-user rounded-lg px-3 py-1 text-xs font-semibold transition ${deleteClass}" data-username="${user.username}" ${disableDelete ? 'disabled' : ''}>Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.userAccountList.querySelectorAll('.btn-reset-user').forEach((button) => {
+        button.addEventListener('click', () => {
+          const username = button.getAttribute('data-username') || '';
+          if (username) handleResetUserPassword(username);
+        });
+      });
+
+      el.userAccountList.querySelectorAll('.btn-delete-user').forEach((button) => {
+        button.addEventListener('click', () => {
+          const username = button.getAttribute('data-username') || '';
+          if (username) handleDeleteUser(username);
+        });
+      });
+    }
+
+    function handleAddUser() {
+      const username = (el.newUserUsername.value || '').trim();
+      const password = el.newUserPassword.value || '';
+      const users = getUsers();
+
+      if (!username) {
+        showUserManageError('Username baru wajib diisi.');
+        return;
+      }
+      if (username.length < 3) {
+        showUserManageError('Username minimal 3 karakter.');
+        return;
+      }
+      if (password.trim().length < 4) {
+        showUserManageError('Password user minimal 4 karakter.');
+        return;
+      }
+      if (users.some(user => user.username.toLowerCase() === username.toLowerCase())) {
+        showUserManageError('Username sudah ada. Gunakan username lain.');
+        return;
+      }
+
+      users.push({ username, password });
+      saveUsers(users);
+      el.newUserUsername.value = '';
+      el.newUserPassword.value = '';
+      renderUserAccounts();
+      showToast(`User ${username} berhasil ditambahkan.`);
+    }
+
+    function handleDeleteUser(username) {
+      const users = getUsers();
+      const currentUser = getCurrentUser();
+
+      if (users.length <= 1) {
+        showUserManageError('Minimal harus ada 1 user.');
+        return;
+      }
+      if (username === currentUser) {
+        showUserManageError('User aktif tidak bisa dihapus.');
+        return;
+      }
+
+      const updated = users.filter(user => user.username !== username);
+      saveUsers(updated);
+      renderUserAccounts();
+      showToast(`User ${username} berhasil dihapus.`);
+    }
+
+    function handleResetUserPassword(username) {
+      const users = getUsers();
+      const userExists = users.some(user => user.username === username);
+      if (!userExists) {
+        showUserManageError('User tidak ditemukan.');
+        return;
+      }
+
+      resetPasswordTargetUser = username;
+      openResetUserModal();
+    }
+
+    function openResetUserModal() {
+      el.resetUserTarget.textContent = resetPasswordTargetUser;
+      el.resetUserPwd.value = '';
+      el.resetUserConfirmPwd.value = '';
+      el.resetUserModal.classList.remove('hidden');
+      el.resetUserPwd.focus();
+      const resetModalCard = document.getElementById('reset-user-modal-card');
+      if (resetModalCard) {
+        resetModalCard.classList.remove('animate-fade-up');
+        void resetModalCard.offsetWidth;
+        resetModalCard.classList.add('animate-fade-up');
+      }
+    }
+
+    function closeResetUserModal() {
+      el.resetUserModal.classList.add('hidden');
+      resetPasswordTargetUser = '';
+    }
+
+    function showResetUserModalError(msg) {
+      showToast(msg, 'error');
+    }
+
+    function handleSaveResetUserPassword() {
+      if (!resetPasswordTargetUser) {
+        showResetUserModalError('Target user tidak valid.');
+        return;
+      }
+
+      const users = getUsers();
+      const userIndex = users.findIndex(user => user.username === resetPasswordTargetUser);
+      if (userIndex === -1) {
+        showResetUserModalError('User tidak ditemukan.');
+        return;
+      }
+
+      const newPassword = el.resetUserPwd.value;
+      const confirmPassword = el.resetUserConfirmPwd.value;
+      if (newPassword.trim().length < 4) {
+        showResetUserModalError('Password baru minimal 4 karakter.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showResetUserModalError('Konfirmasi password tidak cocok.');
+        return;
+      }
+
+      users[userIndex].password = newPassword;
+      saveUsers(users);
+      closeResetUserModal();
+      renderUserAccounts();
+      showToast(`Password user ${resetPasswordTargetUser} berhasil direset.`);
+    }
+
+    function isAuthed() {
+      return sessionStorage.getItem(SUITE_AUTH_KEY) === '1';
+    }
+
+    function setAuthed(value, username = '') {
+      if (value) {
+        sessionStorage.setItem(SUITE_AUTH_KEY, '1');
+        sessionStorage.setItem(SUITE_AUTH_USER_KEY, username);
+      } else {
+        sessionStorage.removeItem(SUITE_AUTH_KEY);
+        sessionStorage.removeItem(SUITE_AUTH_USER_KEY);
+      }
+    }
+
+    function applyAutoTheme() {
+      const hour = new Date().getHours();
+      const isDay = hour >= 6 && hour < 18;
+      document.body.classList.toggle('theme-day', isDay);
+    }
+
+    function showMenu() {
+      el.loginView.classList.add('hidden');
+      el.menuView.classList.remove('hidden');
+      updateDensityButton();
+      renderLoginUserList();
+      renderUserAccounts();
+      const menuPanel = document.getElementById('menu-panel');
+      if (menuPanel) {
+        menuPanel.classList.remove('animate-fade-up');
+        void menuPanel.offsetWidth;
+        menuPanel.classList.add('animate-fade-up');
+      }
+    }
+
+    function showLogin() {
+      el.menuView.classList.add('hidden');
+      el.loginView.classList.remove('hidden');
+      el.launcherUsername.value = '';
+      el.launcherPassword.value = '';
+      el.newUserUsername.value = '';
+      el.newUserPassword.value = '';
+      startCooldownWatcher();
+      el.launcherUsername.focus();
+      const loginCard = document.getElementById('login-card');
+      if (loginCard) {
+        loginCard.classList.remove('animate-fade-up');
+        void loginCard.offsetWidth;
+        loginCard.classList.add('animate-fade-up');
+      }
+    }
+
+    function showLoginError(msg) {
+      showToast(msg || 'Password salah.', 'error');
+    }
+
+    function openPasswordModal() {
+      el.oldPwd.value = '';
+      el.newPwd.value = '';
+      el.confirmPwd.value = '';
+      el.modal.classList.remove('hidden');
+      el.oldPwd.focus();
+      const modalCard = document.getElementById('password-modal-card');
+      if (modalCard) {
+        modalCard.classList.remove('animate-fade-up');
+        void modalCard.offsetWidth;
+        modalCard.classList.add('animate-fade-up');
+      }
+    }
+
+    function closePasswordModal() {
+      el.modal.classList.add('hidden');
+    }
+
+    function showModalError(msg) {
+      showToast(msg, 'error');
+    }
+
+    function handleLogin() {
+      const lockRemainingMs = getLockRemainingMs();
+      if (lockRemainingMs > 0) {
+        const seconds = Math.ceil(lockRemainingMs / 1000);
+        showLoginError(`Terlalu banyak percobaan gagal. Coba lagi ${seconds} detik.`);
+        startCooldownWatcher();
+        return;
+      }
+
+      const username = (el.launcherUsername.value || '').trim();
+      const value = el.launcherPassword.value;
+      const user = getUsers().find(u => u.username === username);
+      if (!user || user.password !== value) {
+        const failInfo = registerLoginFailure();
+        if (failInfo.locked) {
+          showLoginError('Terlalu banyak percobaan gagal. Login dikunci 10 detik.');
+          startCooldownWatcher();
+          return;
+        }
+        showLoginError(`Username atau password salah. Sisa percobaan: ${failInfo.attemptsLeft}.`);
+        return;
+      }
+
+      clearLoginFailState();
+      startCooldownWatcher();
+      setAuthed(true, username);
+      addLoginRecord(username);
+      showMenu();
+    }
+
+    function handleChangePassword() {
+      const oldPassword = el.oldPwd.value;
+      const newPassword = el.newPwd.value;
+      const confirmPassword = el.confirmPwd.value;
+
+      const currentUser = getCurrentUser();
+      const users = getUsers();
+      const userIndex = users.findIndex(u => u.username === currentUser);
+      if (userIndex === -1) {
+        showModalError('User aktif tidak ditemukan. Silakan login ulang.');
+        return;
+      }
+
+      if (oldPassword !== users[userIndex].password) {
+        showModalError('Password lama salah.');
+        return;
+      }
+      if (newPassword.trim().length < 4) {
+        showModalError('Password baru minimal 4 karakter.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showModalError('Konfirmasi password tidak cocok.');
+        return;
+      }
+
+      users[userIndex].password = newPassword;
+      saveUsers(users);
+      closePasswordModal();
+      setAuthed(false);
+      showToast('Password launcher berhasil diperbarui. Silakan login ulang.');
+      showLogin();
+    }
+
+    el.btnLogin.addEventListener('click', handleLogin);
+
+    el.launcherPassword.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+    el.launcherUsername.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    el.btnAddUser.addEventListener('click', handleAddUser);
+    el.btnToggleDensity.addEventListener('click', toggleUiDensity);
+    el.btnExportUsers.addEventListener('click', exportUsers);
+    el.btnImportUsers.addEventListener('click', () => el.inputImportUsers.click());
+    el.inputImportUsers.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      importUsersFromFile(file);
+    });
+
+    [el.newUserUsername, el.newUserPassword].forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAddUser();
+      });
+    });
+
+    el.btnLogout.addEventListener('click', () => {
+      setAuthed(false);
+      showLogin();
+    });
+
+    el.btnChangePassword.addEventListener('click', openPasswordModal);
+    el.btnCancelPwd.addEventListener('click', closePasswordModal);
+    el.btnSavePwd.addEventListener('click', handleChangePassword);
+    el.btnCancelResetUser.addEventListener('click', closeResetUserModal);
+    el.btnSaveResetUser.addEventListener('click', handleSaveResetUserPassword);
+
+    [el.oldPwd, el.newPwd, el.confirmPwd].forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleChangePassword();
+      });
+    });
+
+    [el.resetUserPwd, el.resetUserConfirmPwd].forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveResetUserPassword();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.modal.classList.contains('hidden')) {
+        closePasswordModal();
+      }
+      if (e.key === 'Escape' && !el.resetUserModal.classList.contains('hidden')) {
+        closeResetUserModal();
+      }
+    });
+    el.modal.addEventListener('click', (e) => {
+      if (e.target === el.modal) closePasswordModal();
+    });
+    el.resetUserModal.addEventListener('click', (e) => {
+      if (e.target === el.resetUserModal) closeResetUserModal();
+    });
+    el.toastMessage.addEventListener('click', hideToast);
+
+    applyUiDensity(getUiDensity(), false);
+    applyAutoTheme();
+    if (isAuthed()) showMenu();
+    else showLogin();
+  </script>
+</body>
+</html>

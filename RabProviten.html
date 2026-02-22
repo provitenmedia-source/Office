@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RENCANA ANGGARAN BELANJA PROYEK (RAB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ui-radius: 14px;
+      --ui-font-sm: 0.875rem;
+      --ui-line: 1.5;
+    }
+    body {
+      overflow-x: hidden;
+      line-height: var(--ui-line);
+      letter-spacing: .01em;
+    }
+    body.ui-compact {
+      --ui-radius: 12px;
+      --ui-font-sm: 0.8125rem;
+      --ui-line: 1.4;
+    }
+    h1, h2, h3 { letter-spacing: .01em; }
+    input, button, select, textarea { font-size: var(--ui-font-sm); }
+    .rounded-xl, .rounded-2xl, .rounded-lg { border-radius: var(--ui-radius) !important; }
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(70px);
+      opacity: 0.25;
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::before {
+      width: 360px;
+      height: 360px;
+      top: -120px;
+      left: -90px;
+      background: #2563eb;
+    }
+    body::after {
+      width: 320px;
+      height: 320px;
+      bottom: -120px;
+      right: -90px;
+      background: #7c3aed;
+    }
+    .glass-panel {
+      background-color: rgba(15, 23, 42, 0.74) !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    }
+    .title-gradient {
+      background-image: linear-gradient(to right, #93c5fd, #67e8f9, #c4b5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    button {
+      border-radius: 0.75rem;
+      transition: all .2s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, .35);
+    }
+    #btn-login,
+    #btn-create-project,
+    #btn-simpan-proyek,
+    #btn-tambah-item,
+    #btn-hitung {
+      background-image: linear-gradient(to right, #2563eb, #7c3aed) !important;
+      border: none;
+    }
+    #btn-login:hover,
+    #btn-create-project:hover,
+    #btn-simpan-proyek:hover,
+    #btn-tambah-item:hover,
+    #btn-hitung:hover {
+      background-image: linear-gradient(to right, #1d4ed8, #6d28d9) !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-6">
+  <div id="login-section" class="max-w-md mx-auto mt-20">
+    <div class="glass-panel bg-blue-950 border border-slate-700 rounded-xl p-6">
+      <h1 class="title-gradient text-xl font-bold mb-2">Login RAB PROVITEN</h1>
+      <p class="text-sm text-slate-300 mb-4">Masukkan password untuk masuk ke sistem.</p>
+      <p id="active-user-label-login" class="text-xs text-blue-300 mb-3"></p>
+      <input id="login-password" type="password" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm mb-3" placeholder="Password" />
+      <button id="btn-login" class="w-full bg-blue-700 hover:bg-blue-600 px-4 py-2 rounded font-bold text-sm">Masuk</button>
+    </div>
+  </div>
+
+  <div id="project-selector" class="hidden max-w-3xl mx-auto mt-12 space-y-4">
+    <div class="glass-panel bg-blue-950 border border-slate-700 rounded-xl p-5">
+      <h2 class="title-gradient text-xl font-bold mb-1">Pilih RAB Proyek</h2>
+      <p class="text-sm text-slate-300 mb-4">Setiap RAB otomatis mendapat nomor 3 digit.</p>
+      <p id="active-user-label-selector" class="text-xs text-blue-300 mb-4"></p>
+      <div id="project-list" class="space-y-2 mb-5"></div>
+      <div class="border-t border-slate-700 pt-4">
+        <h3 class="text-base font-semibold mb-2">Buat RAB Baru</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input id="new-project-name" type="text" class="md:col-span-2 bg-slate-800 border border-slate-600 rounded p-2 text-sm" placeholder="Nama RAB Proyek" />
+          <button id="btn-create-project" class="bg-green-700 hover:bg-green-600 px-4 py-2 rounded font-bold text-sm">Buat RAB</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-section" class="hidden max-w-7xl mx-auto space-y-6">
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <h1 class="title-gradient text-lg md:text-2xl font-bold whitespace-nowrap">RENCANA ANGGARAN BELANJA PROYEK (RAB)</h1>
+        <p class="text-sm text-slate-300">" PROVITEN Management Information System" - RAB</p>
+        <p id="active-project-label" class="text-xs text-yellow-300 mt-1"></p>
+        <p id="active-user-label" class="text-xs text-blue-300 mt-1"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-back-project" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded font-semibold text-sm">Daftar RAB</button>
+        <button id="btn-change-password" class="bg-purple-700 hover:bg-purple-600 px-3 py-2 rounded font-semibold text-sm">Ubah Password</button>
+        <button id="btn-logout" class="bg-red-700 hover:bg-red-600 px-3 py-2 rounded font-semibold text-sm">Logout</button>
+        <button id="btn-print" class="bg-sky-700 hover:bg-sky-600 px-3 py-2 rounded font-semibold text-sm">Cetak</button>
+        <button id="btn-export-excel" class="bg-emerald-700 hover:bg-emerald-600 px-3 py-2 rounded font-semibold text-sm">Ekspor Excel</button>
+        <button id="btn-export-pdf" class="bg-violet-700 hover:bg-violet-600 px-3 py-2 rounded font-semibold text-sm">Ekspor PDF</button>
+        <button id="btn-export" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded font-semibold text-sm">Backup JSON</button>
+        <button id="btn-import" class="bg-amber-700 hover:bg-amber-600 px-3 py-2 rounded font-semibold text-sm">Impor JSON</button>
+        <button id="btn-reset" class="bg-red-700 hover:bg-red-600 px-3 py-2 rounded font-semibold text-sm">Reset Data RAB</button>
+      </div>
+      <input id="import-file" type="file" accept="application/json" class="hidden" />
+    </header>
+
+    <section class="glass-panel bg-blue-950 border border-slate-700 rounded-xl p-4 md:p-5">
+      <h2 class="font-bold text-lg text-blue-200 mb-3">Informasi Proyek</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Nomor Dokumen</label>
+          <input id="nomor-dokumen" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" placeholder="Auto: RAB/2026/001" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Nama Proyek</label>
+          <input id="nama-proyek" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Nomor Kontrak</label>
+          <input id="nomor-kontrak" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tanggal RAB</label>
+          <input id="tanggal-rab" type="date" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Lokasi Proyek</label>
+          <input id="lokasi-proyek" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Pemilik Proyek</label>
+          <input id="pemilik-proyek" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Penyusun RAB</label>
+          <input id="penyusun-rab" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Pemeriksa</label>
+          <input id="pemeriksa-rab" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+      </div>
+      <div class="mt-3">
+        <button id="btn-simpan-proyek" class="bg-indigo-700 hover:bg-indigo-600 px-4 py-2 rounded font-bold text-sm">Simpan Informasi Proyek</button>
+      </div>
+    </section>
+
+    <section class="glass-panel bg-blue-950 border border-slate-700 rounded-xl p-4 md:p-5">
+      <h2 class="font-bold text-lg text-blue-200 mb-3">Input Item Pekerjaan</h2>
+      <input id="edit-item-id" type="hidden" />
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">Kategori</label>
+          <select id="kategori-item" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm"></select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-xs text-slate-300 mb-1">Uraian Pekerjaan</label>
+          <input id="uraian-item" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div class="md:col-span-1">
+          <label class="block text-xs text-slate-300 mb-1">Volume</label>
+          <input id="volume-item" type="number" step="0.01" min="0" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" placeholder="0" />
+        </div>
+        <div class="md:col-span-1">
+          <label class="block text-xs text-slate-300 mb-1">Satuan</label>
+          <input id="satuan-item" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">Harga Satuan (Rp)</label>
+          <input id="harga-satuan" type="text" inputmode="numeric" pattern="[0-9.]*" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" placeholder="0" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">Jumlah (Rp)</label>
+          <input id="jumlah-item" type="text" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm" placeholder="0" readonly />
+        </div>
+        <div class="md:col-span-1 flex items-end">
+          <button id="btn-tambah-item" class="w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded font-bold text-sm">Tambah</button>
+        </div>
+      </div>
+      <div class="mt-3 border border-slate-700 rounded-lg p-3 bg-slate-900/40">
+        <p class="text-xs text-slate-300 mb-2">Kelola Kategori Item</p>
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-2">
+          <div class="md:col-span-3">
+            <input id="kategori-baru" type="text" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" placeholder="Nama kategori baru / pengganti" />
+          </div>
+          <div><button id="btn-tambah-kategori" class="w-full bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded text-sm font-bold">Tambah</button></div>
+          <div class="md:col-span-2"><button id="btn-edit-kategori" class="w-full bg-amber-700 hover:bg-amber-600 px-3 py-2 rounded text-sm font-bold">Edit Terpilih</button></div>
+          <div><button id="btn-hapus-kategori" class="w-full bg-red-700 hover:bg-red-600 px-3 py-2 rounded text-sm font-bold">Hapus</button></div>
+        </div>
+      </div>
+      <div class="mt-3 flex gap-2">
+        <button id="btn-batal-edit" class="hidden bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded font-bold text-sm">Batal Edit</button>
+      </div>
+    </section>
+
+    <section class="glass-panel bg-blue-950 border border-slate-700 rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+        <h2 class="font-bold text-lg text-blue-200">Daftar Item RAB</h2>
+        <span id="jumlah-item-label" class="text-xs text-slate-300">0 item</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[980px]">
+          <thead class="bg-slate-900">
+            <tr>
+              <th class="p-3 text-left text-slate-300">No</th>
+              <th class="p-3 text-left text-slate-300">Kategori</th>
+              <th class="p-3 text-left text-slate-300">Uraian</th>
+              <th class="p-3 text-right text-slate-300">Volume</th>
+              <th class="p-3 text-left text-slate-300">Satuan</th>
+              <th class="p-3 text-right text-slate-300">Harga Satuan</th>
+              <th class="p-3 text-right text-slate-300">Jumlah</th>
+              <th class="p-3 text-center text-slate-300">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-item" class="bg-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="glass-panel bg-blue-950 border border-slate-700 rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-slate-700"><h2 class="font-bold text-lg text-blue-200">Rekap Per Kategori</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-900"><tr><th class="p-3 text-left text-slate-300">Kategori</th><th class="p-3 text-right text-slate-300">Total</th></tr></thead>
+            <tbody id="tbody-rekap" class="bg-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="glass-panel bg-blue-950 border border-slate-700 rounded-xl p-4 space-y-3">
+        <h2 class="font-bold text-lg text-blue-200">Ringkasan Anggaran</h2>
+        <div class="flex justify-between text-sm"><span>Subtotal Biaya Langsung</span><span id="sum-subtotal">Rp 0</span></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-300 mb-1">Overhead (%)</label><input id="overhead-persen" type="number" min="0" step="0.1" value="5" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" /></div>
+          <div><label class="block text-xs text-slate-300 mb-1">Kontinjensi (%)</label><input id="kontinjensi-persen" type="number" min="0" step="0.1" value="3" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-300 mb-1">PPN (%)</label><input id="ppn-persen" type="number" min="0" step="0.1" value="11" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm" /></div>
+          <div class="flex items-end"><button id="btn-hitung" class="w-full bg-indigo-700 hover:bg-indigo-600 px-3 py-2 rounded font-bold text-sm">Hitung Ulang</button></div>
+        </div>
+        <hr class="border-slate-700" />
+        <div class="flex justify-between text-sm"><span>Nilai Overhead</span><span id="sum-overhead">Rp 0</span></div>
+        <div class="flex justify-between text-sm"><span>Nilai Kontinjensi</span><span id="sum-kontinjensi">Rp 0</span></div>
+        <div class="flex justify-between text-sm"><span>DPP</span><span id="sum-dpp">Rp 0</span></div>
+        <div class="flex justify-between text-sm"><span>PPN</span><span id="sum-ppn">Rp 0</span></div>
+        <hr class="border-slate-700" />
+        <div class="flex justify-between text-lg font-bold text-blue-300"><span>TOTAL RAB</span><span id="sum-total">Rp 0</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUITE_AUTH_KEY = 'proviten_suite_auth';
+    const SUITE_AUTH_USER_KEY = 'proviten_suite_auth_user';
+    const SUITE_UI_DENSITY_KEY = 'proviten_suite_ui_density';
+
+    function applyUiDensityPreference() {
+      const mode = localStorage.getItem(SUITE_UI_DENSITY_KEY) === 'compact' ? 'compact' : 'normal';
+      document.body.classList.toggle('ui-compact', mode === 'compact');
+    }
+
+    function resolveScopedUser() {
+      const rawUser = sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local';
+      return rawUser.trim().replace(/\s+/g, '_').toLowerCase() || 'local';
+    }
+
+    function hasSuiteAuth() {
+      return sessionStorage.getItem(SUITE_AUTH_KEY) === '1';
+    }
+
+    applyUiDensityPreference();
+
+    function getActiveSuiteUser() {
+      return (sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local').trim() || 'local';
+    }
+
+    const STORAGE_KEY = `rab_proviten_multi_v1__${resolveScopedUser()}`;
+    const DEFAULT_KATEGORI = ['Persiapan', 'Pekerjaan Tanah', 'Struktur', 'Arsitektur', 'MEP', 'Finishing', 'Lain-lain'];
+
+    let globalState = {
+      password: 'admin',
+      currentProjectId: null,
+      nextProjectNo: 1,
+      projects: {}
+    };
+
+    let state = null;
+
+    const loginSection = document.getElementById('login-section');
+    const selectorSection = document.getElementById('project-selector');
+    const appSection = document.getElementById('app-section');
+
+    const elNomorDokumen = document.getElementById('nomor-dokumen');
+    const elNamaProyek = document.getElementById('nama-proyek');
+    const elNomorKontrak = document.getElementById('nomor-kontrak');
+    const elTanggalRab = document.getElementById('tanggal-rab');
+    const elLokasiProyek = document.getElementById('lokasi-proyek');
+    const elPemilikProyek = document.getElementById('pemilik-proyek');
+    const elPenyusunRab = document.getElementById('penyusun-rab');
+    const elPemeriksaRab = document.getElementById('pemeriksa-rab');
+
+    const elKategoriItem = document.getElementById('kategori-item');
+    const elKategoriBaru = document.getElementById('kategori-baru');
+    const elUraianItem = document.getElementById('uraian-item');
+    const elVolumeItem = document.getElementById('volume-item');
+    const elSatuanItem = document.getElementById('satuan-item');
+    const elHargaSatuan = document.getElementById('harga-satuan');
+    const elJumlahItem = document.getElementById('jumlah-item');
+    const elEditItemId = document.getElementById('edit-item-id');
+
+    const btnTambahItem = document.getElementById('btn-tambah-item');
+    const btnBatalEdit = document.getElementById('btn-batal-edit');
+    const btnTambahKategori = document.getElementById('btn-tambah-kategori');
+    const btnEditKategori = document.getElementById('btn-edit-kategori');
+    const btnHapusKategori = document.getElementById('btn-hapus-kategori');
+
+    const elOverheadPersen = document.getElementById('overhead-persen');
+    const elKontinjensiPersen = document.getElementById('kontinjensi-persen');
+    const elPpnPersen = document.getElementById('ppn-persen');
+
+    function getDefaultProjectState(kode, nama) {
+      const tahun = new Date().getFullYear();
+      return {
+        kode,
+        proyek: {
+          nomorDokumen: `RAB/${tahun}/${kode}`,
+          nama: nama || '',
+          nomorKontrak: '',
+          tanggalRab: new Date().toISOString().slice(0, 10),
+          lokasi: '',
+          pemilik: '',
+          penyusun: '',
+          pemeriksa: ''
+        },
+        pengaturan: { overheadPersen: 5, kontinjensiPersen: 3, ppnPersen: 11 },
+        kategori: [...DEFAULT_KATEGORI],
+        items: []
+      };
+    }
+
+    function formatRupiah(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID'); }
+    function formatWithDots(value) {
+      const digits = String(value ?? '').replace(/\D/g, '');
+      return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+    }
+    function parseDots(value) {
+      const digits = String(value ?? '').replace(/\./g, '').replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function saveAll() { localStorage.setItem(STORAGE_KEY, JSON.stringify(globalState)); }
+
+    function loadAll() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.projects) {
+          globalState = { ...globalState, ...parsed };
+        }
+      } catch {}
+    }
+
+    function projectCode(num) { return String(num).padStart(3, '0'); }
+
+    function switchView(mode) {
+      loginSection.classList.add('hidden');
+      selectorSection.classList.add('hidden');
+      appSection.classList.add('hidden');
+      if (mode === 'login') loginSection.classList.remove('hidden');
+      if (mode === 'selector') selectorSection.classList.remove('hidden');
+      if (mode === 'app') appSection.classList.remove('hidden');
+    }
+
+    function renderProjectList() {
+      const wrap = document.getElementById('project-list');
+      wrap.innerHTML = '';
+      const ids = Object.keys(globalState.projects).sort((a,b) => globalState.projects[a].kode.localeCompare(globalState.projects[b].kode));
+      if (ids.length === 0) {
+        wrap.innerHTML = '<div class="text-sm text-slate-400">Belum ada RAB proyek.</div>';
+        return;
+      }
+      ids.forEach(id => {
+        const proj = globalState.projects[id];
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left bg-slate-800 border border-slate-600 hover:bg-slate-700 rounded p-3';
+        btn.innerHTML = `<div class="font-semibold text-blue-200">[${proj.kode}] ${proj.proyek.nama || 'Tanpa Nama'}</div><div class="text-xs text-slate-300">No Dokumen: ${proj.proyek.nomorDokumen || '-'}</div>`;
+        btn.onclick = () => selectProject(id);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function createProject() {
+      const name = document.getElementById('new-project-name').value.trim();
+      if (!name) { alert('Isi nama RAB proyek.'); return; }
+      const kode = projectCode(globalState.nextProjectNo || 1);
+      const id = 'RAB_' + kode;
+      globalState.projects[id] = getDefaultProjectState(kode, name);
+      globalState.nextProjectNo = Number(globalState.nextProjectNo || 1) + 1;
+      saveAll();
+      document.getElementById('new-project-name').value = '';
+      renderProjectList();
+      selectProject(id);
+    }
+
+    function selectProject(id) {
+      if (!globalState.projects[id]) return;
+      globalState.currentProjectId = id;
+      state = globalState.projects[id];
+      saveAll();
+      renderAll();
+      switchView('app');
+    }
+
+    function syncProject() {
+      if (!state || !globalState.currentProjectId) return;
+      globalState.projects[globalState.currentProjectId] = state;
+      saveAll();
+    }
+
+    function attachDotFormatting(inputElement) {
+      inputElement.addEventListener('input', function() {
+        this.value = formatWithDots(this.value);
+        this.setSelectionRange(this.value.length, this.value.length);
+        if (this.id === 'harga-satuan') previewJumlahItem();
+      });
+    }
+
+    function normalisasiNamaKategori(nama) { return (nama || '').replace(/\s+/g, ' ').trim(); }
+    function pastikanKategoriValid() {
+      if (!state) return;
+      if (!Array.isArray(state.kategori) || state.kategori.length === 0) state.kategori = [...DEFAULT_KATEGORI];
+    }
+    function renderKategoriOptions(selectedValue) {
+      pastikanKategoriValid();
+      elKategoriItem.innerHTML = state.kategori.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (selectedValue && state.kategori.includes(selectedValue)) elKategoriItem.value = selectedValue;
+      else elKategoriItem.value = state.kategori[0] || '';
+    }
+
+    function renderHeaderProject() {
+      const label = document.getElementById('active-project-label');
+      const user = getActiveSuiteUser();
+      const initial = user.charAt(0).toUpperCase() || 'U';
+      const userHtml = `<span class="inline-flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-full border border-violet-300/60 bg-violet-600/70 text-white text-[10px] md:text-xs font-bold">${initial}</span><span>User Aktif: ${user}</span>`;
+      ['active-user-label', 'active-user-label-login', 'active-user-label-selector'].forEach((id) => {
+        const userLabel = document.getElementById(id);
+        if (!userLabel) return;
+        if (id === 'active-user-label') {
+          userLabel.className = 'text-[11px] md:text-xs text-violet-300 mt-1 inline-flex items-center gap-1.5 md:gap-2 leading-tight';
+        } else {
+          userLabel.className = id === 'active-user-label-login'
+            ? 'text-[11px] md:text-xs text-violet-300 mb-3 inline-flex items-center gap-1.5 md:gap-2 leading-tight'
+            : 'text-[11px] md:text-xs text-violet-300 mb-4 inline-flex items-center gap-1.5 md:gap-2 leading-tight';
+        }
+        userLabel.innerHTML = userHtml;
+      });
+      if (!state) { label.textContent = ''; return; }
+      label.textContent = `Akses RAB: [${state.kode}] ${state.proyek.nama || '-'}`;
+    }
+
+    function simpanInfoProyek() {
+      state.proyek.nomorDokumen = (elNomorDokumen.value.trim() || state.proyek.nomorDokumen || `RAB/${new Date().getFullYear()}/${state.kode}`);
+      state.proyek.nama = elNamaProyek.value.trim();
+      state.proyek.nomorKontrak = elNomorKontrak.value.trim();
+      state.proyek.tanggalRab = elTanggalRab.value;
+      state.proyek.lokasi = elLokasiProyek.value.trim();
+      state.proyek.pemilik = elPemilikProyek.value.trim();
+      state.proyek.penyusun = elPenyusunRab.value.trim();
+      state.proyek.pemeriksa = elPemeriksaRab.value.trim();
+      syncProject();
+      renderHeaderProject();
+      alert('Informasi proyek disimpan.');
+    }
+
+    function renderInfoProyek() {
+      elNomorDokumen.value = state.proyek.nomorDokumen || `RAB/${new Date().getFullYear()}/${state.kode}`;
+      elNamaProyek.value = state.proyek.nama || '';
+      elNomorKontrak.value = state.proyek.nomorKontrak || '';
+      elTanggalRab.value = state.proyek.tanggalRab || '';
+      elLokasiProyek.value = state.proyek.lokasi || '';
+      elPemilikProyek.value = state.proyek.pemilik || '';
+      elPenyusunRab.value = state.proyek.penyusun || '';
+      elPemeriksaRab.value = state.proyek.pemeriksa || '';
+      elOverheadPersen.value = state.pengaturan.overheadPersen ?? 5;
+      elKontinjensiPersen.value = state.pengaturan.kontinjensiPersen ?? 3;
+      elPpnPersen.value = state.pengaturan.ppnPersen ?? 11;
+    }
+
+    function previewJumlahItem() {
+      const volume = Number(elVolumeItem.value || 0);
+      const hargaSatuan = parseDots(elHargaSatuan.value);
+      const jumlah = volume * hargaSatuan;
+      elJumlahItem.value = jumlah ? formatRupiah(jumlah) : '';
+    }
+
+    function resetFormItem() {
+      renderKategoriOptions(elKategoriItem.value);
+      elEditItemId.value = '';
+      elUraianItem.value = '';
+      elVolumeItem.value = '';
+      elSatuanItem.value = '';
+      elHargaSatuan.value = '';
+      elJumlahItem.value = '';
+      btnTambahItem.innerText = 'Tambah';
+      btnTambahItem.className = 'w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded font-bold text-sm';
+      btnBatalEdit.classList.add('hidden');
+    }
+
+    function tambahKategori() {
+      const nama = normalisasiNamaKategori(elKategoriBaru.value);
+      if (!nama) return alert('Isi nama kategori terlebih dahulu.');
+      if (state.kategori.some(k => k.toLowerCase() === nama.toLowerCase())) return alert('Kategori sudah ada.');
+      state.kategori.push(nama);
+      state.kategori.sort((a,b)=>a.localeCompare(b,'id'));
+      syncProject();
+      renderKategoriOptions(nama);
+      elKategoriBaru.value = '';
+    }
+
+    function editKategoriTerpilih() {
+      const lama = elKategoriItem.value;
+      const baru = normalisasiNamaKategori(elKategoriBaru.value);
+      if (!lama) return alert('Pilih kategori yang ingin diedit.');
+      if (!baru) return alert('Isi nama kategori pengganti.');
+      if (state.kategori.some(k => k.toLowerCase() === baru.toLowerCase() && k !== lama)) return alert('Nama kategori sudah dipakai.');
+      const idx = state.kategori.findIndex(k => k === lama);
+      if (idx === -1) return;
+      state.kategori[idx] = baru;
+      state.kategori.sort((a,b)=>a.localeCompare(b,'id'));
+      state.items = state.items.map(it => it.kategori === lama ? { ...it, kategori: baru } : it);
+      syncProject();
+      renderAll();
+      renderKategoriOptions(baru);
+      elKategoriBaru.value = '';
+    }
+
+    function hapusKategoriTerpilih() {
+      const kategori = elKategoriItem.value;
+      if (!kategori) return alert('Pilih kategori yang ingin dihapus.');
+      if (state.kategori.length <= 1) return alert('Minimal harus ada 1 kategori.');
+      if (state.items.some(it => it.kategori === kategori)) return alert('Kategori masih dipakai item pekerjaan, tidak bisa dihapus.');
+      if (!confirm(`Hapus kategori "${kategori}"?`)) return;
+      state.kategori = state.kategori.filter(k => k !== kategori);
+      syncProject();
+      renderKategoriOptions(state.kategori[0] || '');
+      elKategoriBaru.value = '';
+    }
+
+    function tambahItem() {
+      const kategori = elKategoriItem.value;
+      const uraian = elUraianItem.value.trim();
+      const volume = Number(elVolumeItem.value || 0);
+      const satuan = elSatuanItem.value.trim();
+      const hargaSatuan = parseDots(elHargaSatuan.value);
+      if (!kategori || !uraian || !volume || !satuan || !hargaSatuan) return alert('Lengkapi data item pekerjaan terlebih dahulu.');
+      const jumlah = volume * hargaSatuan;
+      const editId = elEditItemId.value;
+      if (editId) {
+        const idx = state.items.findIndex(it => it.id === editId);
+        if (idx !== -1) state.items[idx] = { ...state.items[idx], kategori, uraian, volume, satuan, hargaSatuan, jumlah };
+      } else {
+        state.items.push({ id: 'it_' + Date.now() + '_' + Math.floor(Math.random()*1000), kategori, uraian, volume, satuan, hargaSatuan, jumlah });
+      }
+      syncProject();
+      renderAll();
+      resetFormItem();
+    }
+
+    function hitungRingkasan() {
+      const subtotal = state.items.reduce((a,it)=>a + Number(it.jumlah||0), 0);
+      const overheadPersen = Number(elOverheadPersen.value || 0);
+      const kontinjensiPersen = Number(elKontinjensiPersen.value || 0);
+      const ppnPersen = Number(elPpnPersen.value || 0);
+      state.pengaturan.overheadPersen = overheadPersen;
+      state.pengaturan.kontinjensiPersen = kontinjensiPersen;
+      state.pengaturan.ppnPersen = ppnPersen;
+      const nilaiOverhead = subtotal * (overheadPersen / 100);
+      const nilaiKontinjensi = subtotal * (kontinjensiPersen / 100);
+      const dpp = subtotal + nilaiOverhead + nilaiKontinjensi;
+      const nilaiPpn = dpp * (ppnPersen / 100);
+      const totalRab = dpp + nilaiPpn;
+      return { subtotal, nilaiOverhead, nilaiKontinjensi, dpp, nilaiPpn, totalRab };
+    }
+
+    function renderItemTable() {
+      const tbody = document.getElementById('tbody-item');
+      tbody.innerHTML = '';
+      state.items.forEach((it, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-slate-700 hover:bg-slate-700';
+        tr.innerHTML = `
+          <td class="p-3">${index+1}</td>
+          <td class="p-3">${it.kategori}</td>
+          <td class="p-3">${it.uraian}</td>
+          <td class="p-3 text-right">${Number(it.volume).toLocaleString('id-ID')}</td>
+          <td class="p-3">${it.satuan}</td>
+          <td class="p-3 text-right">${formatRupiah(it.hargaSatuan)}</td>
+          <td class="p-3 text-right font-semibold">${formatRupiah(it.jumlah)}</td>
+          <td class="p-3 text-center"><div class="flex justify-center gap-2"><button class="bg-amber-700 hover:bg-amber-600 px-2 py-1 rounded text-xs font-bold" onclick="editItem('${it.id}')">Edit</button><button class="bg-red-700 hover:bg-red-600 px-2 py-1 rounded text-xs font-bold" onclick="hapusItem('${it.id}')">Hapus</button></div></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      if (state.items.length === 0) tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada item pekerjaan.</td></tr>';
+      document.getElementById('jumlah-item-label').innerText = `${state.items.length} item`;
+    }
+
+    function renderRekapKategori() {
+      const tbody = document.getElementById('tbody-rekap');
+      tbody.innerHTML = '';
+      const map = {};
+      state.items.forEach(it => { map[it.kategori] = (map[it.kategori] || 0) + Number(it.jumlah || 0); });
+      const entries = Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0],'id'));
+      entries.forEach(([k,v]) => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-slate-700';
+        tr.innerHTML = `<td class="p-3">${k}</td><td class="p-3 text-right font-semibold">${formatRupiah(v)}</td>`;
+        tbody.appendChild(tr);
+      });
+      if (entries.length === 0) tbody.innerHTML = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Belum ada data rekap.</td></tr>';
+    }
+
+    function renderRingkasan() {
+      const s = hitungRingkasan();
+      document.getElementById('sum-subtotal').innerText = formatRupiah(s.subtotal);
+      document.getElementById('sum-overhead').innerText = formatRupiah(s.nilaiOverhead);
+      document.getElementById('sum-kontinjensi').innerText = formatRupiah(s.nilaiKontinjensi);
+      document.getElementById('sum-dpp').innerText = formatRupiah(s.dpp);
+      document.getElementById('sum-ppn').innerText = formatRupiah(s.nilaiPpn);
+      document.getElementById('sum-total').innerText = formatRupiah(s.totalRab);
+    }
+
+    function renderAll() {
+      if (!state) return;
+      renderHeaderProject();
+      renderInfoProyek();
+      renderKategoriOptions(elKategoriItem.value);
+      renderItemTable();
+      renderRekapKategori();
+      renderRingkasan();
+      syncProject();
+    }
+
+    window.hapusItem = function(id) {
+      if (!confirm('Hapus item ini?')) return;
+      state.items = state.items.filter(it => it.id !== id);
+      syncProject();
+      renderAll();
+    };
+
+    window.editItem = function(id) {
+      const item = state.items.find(it => it.id === id);
+      if (!item) return;
+      elEditItemId.value = item.id;
+      elKategoriItem.value = item.kategori;
+      elUraianItem.value = item.uraian;
+      elVolumeItem.value = item.volume;
+      elSatuanItem.value = item.satuan;
+      elHargaSatuan.value = formatWithDots(item.hargaSatuan);
+      previewJumlahItem();
+      btnTambahItem.innerText = 'Simpan Perubahan';
+      btnTambahItem.className = 'w-full bg-amber-700 hover:bg-amber-600 px-3 py-2 rounded font-bold text-sm';
+      btnBatalEdit.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function getPrintableHtml() {
+      const ringkas = hitungRingkasan();
+      const rows = state.items.map((it, idx) => `
+        <tr><td>${idx+1}</td><td>${escapeHtml(it.kategori)}</td><td>${escapeHtml(it.uraian)}</td><td style="text-align:right;">${Number(it.volume).toLocaleString('id-ID')}</td><td>${escapeHtml(it.satuan)}</td><td style="text-align:right;">${formatRupiah(it.hargaSatuan)}</td><td style="text-align:right;">${formatRupiah(it.jumlah)}</td></tr>
+      `).join('');
+      const tanggalCetak = new Date().toLocaleDateString('id-ID');
+      return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" /><title>RAB Proyek</title><style>
+      body{font-family:Arial,sans-serif;color:#111827;padding:16px}h1{font-size:18px;margin:0 0 8px}.meta{margin-bottom:12px;font-size:12px}.meta div{margin:2px 0}
+      table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #d1d5db;padding:6px;font-size:12px}th{background:#f3f4f6;text-align:left}
+      .right{text-align:right}.summary{margin-top:14px;width:380px;margin-left:auto}.signature-wrap{margin-top:40px;display:flex;gap:36px;justify-content:space-between}.signature-box{width:30%;text-align:center;font-size:12px}.signature-name{margin-top:68px;border-top:1px solid #111827;padding-top:4px;font-weight:600}
+      </style></head><body>
+      <h1>RENCANA ANGGARAN BELANJA PROYEK (RAB)</h1>
+      <div class="meta"><div><b>Nomor Dokumen:</b> ${escapeHtml(state.proyek.nomorDokumen || '-')}</div><div><b>Nama Proyek:</b> ${escapeHtml(state.proyek.nama || '-')}</div><div><b>Nomor Kontrak:</b> ${escapeHtml(state.proyek.nomorKontrak || '-')}</div><div><b>Tanggal RAB:</b> ${escapeHtml(state.proyek.tanggalRab || '-')}</div><div><b>Lokasi:</b> ${escapeHtml(state.proyek.lokasi || '-')}</div><div><b>Pemilik Proyek:</b> ${escapeHtml(state.proyek.pemilik || '-')}</div><div><b>Penyusun RAB:</b> ${escapeHtml(state.proyek.penyusun || '-')}</div><div><b>Pemeriksa:</b> ${escapeHtml(state.proyek.pemeriksa || '-')}</div></div>
+      <table><thead><tr><th>No</th><th>Kategori</th><th>Uraian</th><th class="right">Volume</th><th>Satuan</th><th class="right">Harga Satuan</th><th class="right">Jumlah</th></tr></thead><tbody>${rows || '<tr><td colspan="7" style="text-align:center;">Belum ada item pekerjaan.</td></tr>'}</tbody></table>
+      <table class="summary"><tr><td>Subtotal Biaya Langsung</td><td class="right">${formatRupiah(ringkas.subtotal)}</td></tr><tr><td>Overhead (${Number(elOverheadPersen.value||0)}%)</td><td class="right">${formatRupiah(ringkas.nilaiOverhead)}</td></tr><tr><td>Kontinjensi (${Number(elKontinjensiPersen.value||0)}%)</td><td class="right">${formatRupiah(ringkas.nilaiKontinjensi)}</td></tr><tr><td>DPP</td><td class="right">${formatRupiah(ringkas.dpp)}</td></tr><tr><td>PPN (${Number(elPpnPersen.value||0)}%)</td><td class="right">${formatRupiah(ringkas.nilaiPpn)}</td></tr><tr><td><b>TOTAL RAB</b></td><td class="right"><b>${formatRupiah(ringkas.totalRab)}</b></td></tr></table>
+      <div class="signature-wrap"><div class="signature-box">Mengetahui,<br/>Pemilik Proyek<div class="signature-name">${escapeHtml(state.proyek.pemilik || '....................')}</div></div><div class="signature-box">Diperiksa Oleh,<div style="margin-top:14px;">${escapeHtml(tanggalCetak)}</div><div class="signature-name">${escapeHtml(state.proyek.pemeriksa || '....................')}</div></div><div class="signature-box">Disusun Oleh,<div style="margin-top:14px;">${escapeHtml(tanggalCetak)}</div><div class="signature-name">${escapeHtml(state.proyek.penyusun || '....................')}</div></div></div>
+      </body></html>`;
+    }
+
+    function bukaJendelaCetak() {
+      const win = window.open('', '_blank');
+      if (!win) return alert('Popup diblokir browser. Izinkan popup untuk cetak/PDF.');
+      win.document.open();
+      win.document.write(getPrintableHtml());
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 250);
+    }
+
+    function eksporExcel() {
+      const ringkas = hitungRingkasan();
+      const lines = [];
+      lines.push('Rencana Anggaran Belanja Proyek (RAB)');
+      lines.push(`Nomor Dokumen;${(state.proyek.nomorDokumen || '').replace(/;/g, ',')}`);
+      lines.push(`Nama Proyek;${(state.proyek.nama || '').replace(/;/g, ',')}`);
+      lines.push(`Nomor Kontrak;${(state.proyek.nomorKontrak || '').replace(/;/g, ',')}`);
+      lines.push(`Tanggal RAB;${(state.proyek.tanggalRab || '').replace(/;/g, ',')}`);
+      lines.push('');
+      lines.push('No;Kategori;Uraian;Volume;Satuan;Harga Satuan;Jumlah');
+      state.items.forEach((it, idx) => lines.push([idx+1, it.kategori, it.uraian, Number(it.volume || 0).toLocaleString('id-ID'), it.satuan, Number(it.hargaSatuan || 0), Number(it.jumlah || 0)].join(';')));
+      lines.push('');
+      lines.push(`Subtotal;;;;;;${ringkas.subtotal}`);
+      lines.push(`Overhead (${Number(elOverheadPersen.value||0)}%);;;;;;${ringkas.nilaiOverhead}`);
+      lines.push(`Kontinjensi (${Number(elKontinjensiPersen.value||0)}%);;;;;;${ringkas.nilaiKontinjensi}`);
+      lines.push(`DPP;;;;;;${ringkas.dpp}`);
+      lines.push(`PPN (${Number(elPpnPersen.value||0)}%);;;;;;${ringkas.nilaiPpn}`);
+      lines.push(`TOTAL RAB;;;;;;${ringkas.totalRab}`);
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `rab_${state.kode}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function eksporData() {
+      const blob = new Blob([JSON.stringify(globalState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'backup_rab_multi_proyek.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function imporData(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.projects) return alert('Format file backup tidak valid.');
+          globalState = { ...globalState, ...parsed };
+          saveAll();
+          state = null;
+          renderProjectList();
+          switchView('selector');
+          alert('Backup berhasil diimpor.');
+        } catch { alert('Gagal membaca file JSON.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetCurrentProject() {
+      if (!state) return;
+      if (!confirm('Reset data RAB proyek aktif?')) return;
+      const kode = state.kode;
+      const nama = state.proyek.nama;
+      state = getDefaultProjectState(kode, nama);
+      globalState.projects[globalState.currentProjectId] = state;
+      syncProject();
+      renderAll();
+    }
+
+    function changePassword() {
+      const oldPassword = prompt('Masukkan password lama:');
+      if (oldPassword === null) return;
+      if (oldPassword !== globalState.password) {
+        alert('Password lama tidak sesuai.');
+        return;
+      }
+
+      const newPassword = prompt('Masukkan password baru (minimal 4 karakter):');
+      if (newPassword === null) return;
+      if (newPassword.trim().length < 4) {
+        alert('Password baru minimal 4 karakter.');
+        return;
+      }
+
+      const confirmPassword = prompt('Konfirmasi password baru:');
+      if (confirmPassword === null) return;
+      if (newPassword !== confirmPassword) {
+        alert('Konfirmasi password tidak cocok.');
+        return;
+      }
+
+      globalState.password = newPassword;
+      saveAll();
+      alert('Password berhasil diubah.');
+    }
+
+    function setupEvents() {
+      document.getElementById('btn-login').addEventListener('click', () => {
+        const pwd = document.getElementById('login-password').value;
+        if (pwd !== globalState.password) return alert('Password salah.');
+        sessionStorage.setItem(SUITE_AUTH_KEY, '1');
+        renderProjectList();
+        switchView('selector');
+      });
+      document.getElementById('login-password').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btn-login').click(); });
+      document.getElementById('btn-create-project').addEventListener('click', createProject);
+      document.getElementById('new-project-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') createProject(); });
+
+      document.getElementById('btn-back-project').addEventListener('click', () => { renderProjectList(); switchView('selector'); });
+      document.getElementById('btn-change-password').addEventListener('click', changePassword);
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        if (hasSuiteAuth()) {
+          location.href = 'index.html';
+          return;
+        }
+        state = null;
+        globalState.currentProjectId = null;
+        saveAll();
+        switchView('login');
+        document.getElementById('login-password').value='';
+      });
+
+      document.getElementById('btn-simpan-proyek').addEventListener('click', simpanInfoProyek);
+      btnTambahItem.addEventListener('click', tambahItem);
+      btnBatalEdit.addEventListener('click', resetFormItem);
+      btnTambahKategori.addEventListener('click', tambahKategori);
+      btnEditKategori.addEventListener('click', editKategoriTerpilih);
+      btnHapusKategori.addEventListener('click', hapusKategoriTerpilih);
+      elKategoriBaru.addEventListener('keydown', (e) => { if (e.key === 'Enter') tambahKategori(); });
+
+      elVolumeItem.addEventListener('input', previewJumlahItem);
+      attachDotFormatting(elHargaSatuan);
+
+      document.getElementById('btn-hitung').addEventListener('click', () => { syncProject(); renderRingkasan(); });
+      elOverheadPersen.addEventListener('input', () => { renderRingkasan(); syncProject(); });
+      elKontinjensiPersen.addEventListener('input', () => { renderRingkasan(); syncProject(); });
+      elPpnPersen.addEventListener('input', () => { renderRingkasan(); syncProject(); });
+
+      document.getElementById('btn-print').addEventListener('click', bukaJendelaCetak);
+      document.getElementById('btn-export-pdf').addEventListener('click', bukaJendelaCetak);
+      document.getElementById('btn-export-excel').addEventListener('click', eksporExcel);
+      document.getElementById('btn-export').addEventListener('click', eksporData);
+      document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file').click());
+      document.getElementById('import-file').addEventListener('change', function() { if (this.files && this.files[0]) imporData(this.files[0]); this.value = ''; });
+      document.getElementById('btn-reset').addEventListener('click', resetCurrentProject);
+    }
+
+    function init() {
+      loadAll();
+      setupEvents();
+      renderHeaderProject();
+      if (hasSuiteAuth()) {
+        renderProjectList();
+        switchView('selector');
+      } else {
+        switchView('login');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROVITEN PROJECT CASHFLOW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf removed per user request -->
+    <style>
+        :root {
+            --ui-radius: 14px;
+            --ui-font-sm: 0.875rem;
+            --ui-line: 1.5;
+        }
+        body {
+            line-height: var(--ui-line);
+            letter-spacing: .01em;
+        }
+        body.ui-compact {
+            --ui-radius: 12px;
+            --ui-font-sm: 0.8125rem;
+            --ui-line: 1.4;
+        }
+        h1, h2, h3 {
+            letter-spacing: .01em;
+        }
+        input, button, select, textarea {
+            font-size: var(--ui-font-sm);
+        }
+        .rounded-xl, .rounded-2xl, .rounded-lg {
+            border-radius: var(--ui-radius) !important;
+        }
+        .bg-gray-800 {
+            background-color: rgba(15, 23, 42, 0.74);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+        }
+        .bg-gray-700 { background-color: #1e293b; }
+        .border-gray-700 { border-color: #334155; }
+        .border-gray-600 { border-color: #475569; }
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(70px);
+            opacity: 0.25;
+            z-index: -1;
+            pointer-events: none;
+        }
+        body::before {
+            width: 360px;
+            height: 360px;
+            top: -120px;
+            left: -90px;
+            background: #2563eb;
+        }
+        body::after {
+            width: 320px;
+            height: 320px;
+            bottom: -120px;
+            right: -90px;
+            background: #7c3aed;
+        }
+        .title-gradient {
+            background-image: linear-gradient(to right, #93c5fd, #67e8f9, #c4b5fd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        button {
+            border-radius: 0.75rem;
+            transition: all .2s ease;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, .35);
+        }
+        #btn-login,
+        #btn-create-project,
+        #btn-save-project,
+        #btn-save-transaksi {
+            background-image: linear-gradient(to right, #2563eb, #7c3aed);
+            border: none;
+        }
+        #btn-login:hover,
+        #btn-create-project:hover,
+        #btn-save-project:hover,
+        #btn-save-transaksi:hover {
+            background-image: linear-gradient(to right, #1d4ed8, #6d28d9);
+        }
+        @media print {
+            .no-print { display: none; }
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .blink {
+            animation: blink 1s infinite;
+            text-shadow: -1px -1px 0 white, 1px -1px 0 white, -1px 1px 0 white, 1px 1px 0 white;
+        }
+        /* Compact category selects and collapsible category lists */
+        /* Makes select options visually smaller so more choices fit */
+        #kat-transaksi, #filter-category, #edit-kat {
+            font-size: 12px;
+            line-height: 1.1;
+            padding: .45rem .5rem;
+        }
+        #kat-transaksi option, #filter-category option, #edit-kat option {
+            font-size: 12px;
+            line-height: 1.1;
+        }
+
+        /* Category management lists collapse and expand on hover to save space */
+        #list-masuk, #list-keluar {
+            max-height: 3.6rem; /* show a couple of items */
+            overflow: hidden;
+            transition: max-height 180ms ease;
+            font-size: 0.9rem;
+        }
+        #list-masuk:hover, #list-keluar:hover {
+            max-height: 12rem; /* expand to show many items */
+            overflow: auto;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen p-4 relative overflow-x-hidden">
+    
+    <div id="login-section" class="max-w-md mx-auto mt-20">
+        <h1 class="title-gradient text-2xl font-bold text-center mb-8 blink">WELCOME TO PROVITEN PROJECT CASHFLOW</h1>
+        <p id="active-user-label-login" class="text-xs text-blue-300 text-center -mt-5 mb-5"></p>
+        <div class="bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-700">
+            <h2 class="text-xl font-bold mb-4 text-gray-200">Login</h2>
+            <input type="password" id="login-password" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white mb-4" placeholder="Masukkan Password">
+            <button id="btn-login" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-bold">Login</button>
+        </div>
+    </div>
+
+    <div id="project-selector" class="hidden max-w-sm mx-auto mt-20">
+        <h1 class="text-xl font-bold text-center mb-4 text-blue-400">Pilih Proyek</h1>
+        <p id="active-user-label-selector" class="text-xs text-blue-300 text-center -mt-2 mb-4"></p>
+        <div class="bg-gray-800 rounded-xl shadow-sm p-4 border border-gray-700">
+            <h2 class="text-lg font-bold mb-2 text-gray-200">Proyek Tersedia</h2>
+            <div id="project-list" class="mb-2"></div>
+            <div class="border-t border-gray-600 pt-2">
+                <h3 class="text-base font-semibold mb-2">Buat Proyek Baru</h3>
+                <input type="text" id="new-project-name" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white mb-2" placeholder="Nama Proyek Baru">
+                <button id="btn-create-project" class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 font-bold">Buat Proyek</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-section" class="hidden max-w-7xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="title-gradient text-3xl font-bold">PROVITEN PROJECT CASHFLOW</h1>
+                <p id="project-subtitle" class="text-sm italic text-yellow-400"></p>
+                <p id="active-user-label" class="text-xs text-blue-300 mt-1"></p>
+            </div>
+            <div class="flex gap-4">
+                <button id="btn-backup" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-bold">Backup Data</button>
+                <button id="btn-import" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 font-bold">Impor Data</button>
+                <button id="btn-print-main" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 font-bold">Print</button>
+                <button id="btn-settings" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 font-bold">Settings</button>
+                <button id="btn-logout" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 font-bold">Keluar</button>
+            </div>
+        </header>
+
+        <!-- Informasi Proyek -->
+        <div class="bg-gray-800 rounded-xl shadow-sm p-6 mb-8 border border-gray-700">
+            <h2 class="text-xl font-bold mb-4 text-gray-200">Informasi Proyek</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Nama Proyek</label>
+                    <input type="text" id="nama-proyek" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Nama Proyek">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Nomor Kontrak</label>
+                    <input type="text" id="nomor-kontrak" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Nomor Kontrak">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Jenis Proyek</label>
+                    <input type="text" id="jenis-proyek" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Jenis Proyek">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Nilai Kontrak Proyek</label>
+                    <input type="text" id="nilai-kontrak" inputmode="numeric" pattern="[0-9.]*" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Nilai Kontrak">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Profit (%)</label>
+                    <div class="flex gap-2 items-center">
+                        <input type="number" step="0.1" min="0" id="profit-percent" class="w-1/2 border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="0">
+                        <div class="w-1/2 p-2 text-sm text-gray-300">
+                            <div class="mb-1">Jumlah Profit:</div>
+                            <div id="profit-amount" class="text-2xl font-semibold text-yellow-300">-</div>
+                            <div class="mt-2 mb-1">Sisa Batas Outflow:</div>
+                            <div id="profit-remaining" class="text-2xl font-semibold text-green-300">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Jangka Waktu (hari)</label>
+                    <input type="number" id="jangka-waktu" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Jangka Waktu">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm text-gray-300 mb-1">Pemilik Proyek</label>
+                    <input type="text" id="pemilik-proyek" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Pemilik Proyek">
+                </div>
+            </div>
+            <button id="btn-save-project" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold">Simpan Informasi Proyek</button>
+        </div>
+
+        <!-- Kelola Kategori -->
+        <div class="bg-gray-800 rounded-xl shadow-sm p-6 mb-8 border border-gray-700">
+            <h2 class="text-xl font-bold mb-4 text-gray-200">Kelola Kategori</h2>
+            <p class="mb-4 italic text-gray-400" style="font-size:10px;">Arahkan mouse ke arah kategori.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-semibold mb-2 text-green-400">Kategori Uang Masuk</h3>
+                    <div id="list-masuk" class="mb-2"></div>
+                    <input type="text" id="new-masuk-cat" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white mb-2" placeholder="Tambah kategori">
+                    <button id="btn-add-masuk" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-bold">Tambah</button>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2 text-red-400">Kategori Uang Keluar</h3>
+                    <div id="list-keluar" class="mb-2"></div>
+                    <input type="text" id="new-keluar-cat" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white mb-2" placeholder="Tambah kategori">
+                    <button id="btn-add-keluar" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 font-bold">Tambah</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Transaksi -->
+        <div class="bg-gray-800 rounded-xl shadow-sm p-6 mb-8 border border-gray-700">
+            <h2 class="text-xl font-bold mb-4 text-gray-200">Input Transaksi</h2>
+            <div class="mb-4">
+                <label class="block text-sm text-gray-300 mb-1">Tipe Transaksi</label>
+                <select id="tipe-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white">
+                    <option value="">Pilih Tipe</option>
+                    <option value="masuk">Uang Masuk</option>
+                    <option value="keluar">Uang Keluar</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Tanggal</label>
+                    <input type="date" id="tgl-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Kategori</label>
+                    <select id="kat-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white">
+                        <option value="">Pilih Kategori</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Keterangan</label>
+                    <input type="text" id="ket-transaksi" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="Keterangan">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Nominal</label>
+                    <input type="text" id="nom-transaksi" inputmode="numeric" pattern="[0-9.]*" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white" placeholder="0">
+                </div>
+            </div>
+            <button id="btn-save-transaksi" class="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-bold">Simpan Transaksi</button>
+        </div>
+
+        <!-- Laporan -->
+        <div class="bg-gray-800 rounded-xl shadow-sm overflow-hidden mb-8 border border-gray-700">
+            <div class="p-4 border-b border-gray-600 flex flex-col md:flex-row md:items-center gap-4 no-print">
+                <div class="flex-1">
+                    <h3 class="font-bold text-gray-200">Laporan Cashflow</h3>
+                    <div class="mt-2 text-sm text-gray-300">Gunakan filter untuk periode, jenis transaksi, dan kategori.</div>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <input type="date" id="filter-start" class="border border-gray-600 p-2 rounded bg-gray-700 text-white text-sm">
+                    <span class="text-sm text-gray-300">s/d</span>
+                    <input type="date" id="filter-end" class="border border-gray-600 p-2 rounded bg-gray-700 text-white text-sm">
+                    <select id="filter-type" class="border border-gray-600 p-2 rounded bg-gray-700 text-white text-sm">
+                        <option value="">Semua</option>
+                        <option value="masuk">Inflow</option>
+                        <option value="keluar">Outflow</option>
+                    </select>
+                    <select id="filter-category" class="border border-gray-600 p-2 rounded bg-gray-700 text-white text-sm">
+                        <option value="">Semua Kategori</option>
+                    </select>
+                    <select id="filter-orientation" class="border border-gray-600 p-2 rounded bg-gray-700 text-white text-sm" title="Pilihan orientasi cetak">
+                        <option value="landscape">Landscape</option>
+                        <option value="portrait">Potret</option>
+                    </select>
+                    <button id="btn-filter-preview" class="bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700 text-sm">Preview</button>
+                    <button id="btn-filter-reset" class="bg-gray-600 text-white px-3 py-2 rounded hover:bg-gray-700 text-sm">Reset</button>
+                    <button id="btn-filter-print" class="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700 text-sm">Print</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="p-3 text-left text-gray-300">Tanggal</th>
+                            <th class="p-3 text-left text-gray-300">Jenis/Kategori</th>
+                            <th class="p-3 text-left text-gray-300">Keterangan</th>
+                            <th class="p-3 text-right text-gray-300">Inflow</th>
+                            <th class="p-3 text-right text-gray-300">Outflow</th>
+                            <th class="p-3 text-right text-gray-300">Saldo Akhir</th>
+                            <th class="p-3 text-center text-gray-300 no-print">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-laporan" class="bg-gray-800"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal Settings -->
+        <div id="modal-settings" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+            <div class="bg-gray-800 p-6 rounded-lg w-96">
+                <h3 class="text-xl font-bold mb-4">Settings Password</h3>
+                <input type="password" id="new-password" class="w-full border border-gray-600 p-2 rounded focus:ring-1 focus:ring-blue-500 outline-none bg-gray-700 text-white mb-4" placeholder="Password Baru">
+                <div class="flex gap-4">
+                    <button id="btn-save-password" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold">Simpan</button>
+                    <button id="btn-close-settings" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-bold">Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Riwayat -->
+        <div id="modal-riwayat" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+            <div class="bg-gray-800 p-6 rounded-lg w-full max-w-4xl max-h-96 overflow-y-auto">
+                <h3 class="text-xl font-bold mb-4">Riwayat Transaksi</h3>
+                <div id="riwayat-content"></div>
+                <button id="btn-close-riwayat" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-bold">Tutup</button>
+            </div>
+        </div>
+
+        <!-- Modal Edit Transaksi -->
+        <div id="modal-edit" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+            <div class="bg-gray-800 p-6 rounded-lg w-96">
+                <h3 class="text-xl font-bold mb-4">Edit Transaksi</h3>
+                <input type="hidden" id="edit-id">
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-300 mb-1">Tanggal</label>
+                    <input type="date" id="edit-tgl" class="w-full border border-gray-600 p-2 rounded bg-gray-700 text-white">
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-300 mb-1">Tipe</label>
+                    <select id="edit-tipe" class="w-full border border-gray-600 p-2 rounded bg-gray-700 text-white">
+                        <option value="masuk">Uang Masuk</option>
+                        <option value="keluar">Uang Keluar</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-300 mb-1">Kategori</label>
+                    <select id="edit-kat" class="w-full border border-gray-600 p-2 rounded bg-gray-700 text-white"></select>
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-300 mb-1">Keterangan</label>
+                    <input type="text" id="edit-ket" class="w-full border border-gray-600 p-2 rounded bg-gray-700 text-white" placeholder="Keterangan">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-300 mb-1">Nominal</label>
+                    <input type="text" id="edit-nom" inputmode="numeric" pattern="[0-9.]*" class="w-full border border-gray-600 p-2 rounded bg-gray-700 text-white" placeholder="0">
+                </div>
+                <div class="flex gap-4">
+                    <button id="btn-save-edit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold">Simpan</button>
+                    <button id="btn-cancel-edit" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-bold">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUITE_AUTH_KEY = 'proviten_suite_auth';
+        const SUITE_AUTH_USER_KEY = 'proviten_suite_auth_user';
+        const SUITE_UI_DENSITY_KEY = 'proviten_suite_ui_density';
+
+        function applyUiDensityPreference() {
+            const mode = localStorage.getItem(SUITE_UI_DENSITY_KEY) === 'compact' ? 'compact' : 'normal';
+            document.body.classList.toggle('ui-compact', mode === 'compact');
+        }
+
+        function resolveScopedUser() {
+            const rawUser = sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local';
+            return rawUser.trim().replace(/\s+/g, '_').toLowerCase() || 'local';
+        }
+
+        const STORAGE_KEY = `proviten_cashflow_v2__${resolveScopedUser()}`;
+
+        function hasSuiteAuth() {
+            return sessionStorage.getItem(SUITE_AUTH_KEY) === '1';
+        }
+
+        applyUiDensityPreference();
+
+        function getActiveSuiteUser() {
+            return (sessionStorage.getItem(SUITE_AUTH_USER_KEY) || 'local').trim() || 'local';
+        }
+
+        function renderActiveUserLabel() {
+            const user = getActiveSuiteUser();
+            const initial = user.charAt(0).toUpperCase() || 'U';
+            const userHtml = `<span class="inline-flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-full border border-cyan-300/60 bg-cyan-600/70 text-white text-[10px] md:text-xs font-bold">${initial}</span><span>User Aktif: ${user}</span>`;
+            ['active-user-label', 'active-user-label-login', 'active-user-label-selector'].forEach((id) => {
+                const label = document.getElementById(id);
+                if (!label) return;
+                if (id === 'active-user-label') {
+                    label.className = 'text-[11px] md:text-xs text-cyan-300 mt-1 inline-flex items-center gap-1.5 md:gap-2 leading-tight';
+                } else {
+                    label.className = id === 'active-user-label-login'
+                        ? 'text-[11px] md:text-xs text-cyan-300 text-center -mt-5 mb-5 inline-flex items-center justify-center gap-1.5 md:gap-2 leading-tight'
+                        : 'text-[11px] md:text-xs text-cyan-300 text-center -mt-2 mb-4 inline-flex items-center justify-center gap-1.5 md:gap-2 leading-tight';
+                }
+                label.innerHTML = userHtml;
+            });
+        }
+
+        let globalState = {
+            password: "admin123",
+            projects: {},
+            currentProject: null,
+            nextProjectCode: 1
+        };
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            globalState = JSON.parse(saved);
+        }
+
+        let state = null; // will be set to current project state
+
+        function getDefaultProjectState() {
+            return {
+                project: {},
+                catMasuk: ["Pembayaran Kontrak", "Adendum", "Lain-lain"],
+                catKeluar: ["Material", "Tenaga Kerja", "Operasional", "Lain-lain"],
+                transactions: [],
+                logs: []
+            };
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+                // Formatting helpers for inputs (thousands separator with dots)
+                function formatWithDots(value) {
+                    if (value === null || value === undefined) return '';
+                    const digits = value.toString().replace(/\D/g, '');
+                    if (digits === '') return '';
+                    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                }
+
+                function parseDots(value) {
+                    if (!value && value !== 0) return 0;
+                    const digits = value.toString().replace(/\./g, '').replace(/\D/g, '');
+                    return digits === '' ? 0 : parseFloat(digits);
+                }
+
+                function attachDotFormatting(id) {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('input', function() {
+                        const caret = this.selectionStart || 0;
+                        const beforeLen = this.value.length;
+                        this.value = formatWithDots(this.value);
+                        // move caret to end for simplicity
+                        this.setSelectionRange(this.value.length, this.value.length);
+                    });
+                    el.addEventListener('blur', function() {
+                        // keep formatted on blur
+                        this.value = formatWithDots(this.value);
+                    });
+                }
+
+        // Login
+        document.getElementById('btn-login').addEventListener('click', function() {
+            const pwd = document.getElementById('login-password').value;
+            if (pwd === globalState.password) {
+                sessionStorage.setItem(SUITE_AUTH_KEY, '1');
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('project-selector').classList.remove('hidden');
+                renderProjectList();
+            } else {
+                alert('Password salah!');
+            }
+        });
+
+        // Login with Enter key
+        document.getElementById('login-password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('btn-login').click();
+            }
+        });
+
+        // Render Project List
+        function renderProjectList() {
+            const list = document.getElementById('project-list');
+            list.innerHTML = '';
+            Object.keys(globalState.projects).forEach(projectId => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-bold mb-2';
+                btn.textContent = (globalState.projects[projectId].project.kode || 'XXX') + ' - ' + (globalState.projects[projectId].project.nama || projectId) + (projectId === globalState.currentProject ? ' (Current)' : '');
+                if (projectId === globalState.currentProject) {
+                    btn.className += ' bg-blue-800'; // darker for current
+                }
+                btn.onclick = () => selectProject(projectId);
+                list.appendChild(btn);
+            });
+        }
+
+        // Select Project
+        function selectProject(projectId) {
+            globalState.currentProject = projectId;
+            state = globalState.projects[projectId];
+            if (!state.project.kode) {
+                state.project.kode = String(globalState.nextProjectCode++).padStart(3, '0');
+                saveGlobalToLocal();
+            }
+            document.getElementById('project-selector').classList.add('hidden');
+            document.getElementById('app-section').classList.remove('hidden');
+            renderAll();
+        }
+
+        // Create New Project
+        document.getElementById('btn-create-project').addEventListener('click', function() {
+            const name = document.getElementById('new-project-name').value.trim();
+            if (!name) {
+                alert('Masukkan nama proyek!');
+                return;
+            }
+            const projectId = 'project_' + Date.now();
+            const kode = String(globalState.nextProjectCode).padStart(3, '0');
+            globalState.projects[projectId] = getDefaultProjectState();
+            globalState.projects[projectId].project.nama = name;
+            globalState.projects[projectId].project.kode = kode;
+            globalState.nextProjectCode++;
+            selectProject(projectId);
+        });
+
+        // Logout
+        document.getElementById('btn-logout').addEventListener('click', function() {
+            if (hasSuiteAuth()) {
+                location.href = 'index.html';
+                return;
+            }
+            globalState.currentProject = null;
+            state = null;
+            document.getElementById('app-section').classList.add('hidden');
+            document.getElementById('project-selector').classList.remove('hidden');
+            renderProjectList();
+        });
+
+        // Save Project
+        document.getElementById('btn-save-project').addEventListener('click', function() {
+            state.project = {
+                nama: document.getElementById('nama-proyek').value,
+                nomorKontrak: document.getElementById('nomor-kontrak') ? document.getElementById('nomor-kontrak').value : '',
+                jenis: document.getElementById('jenis-proyek').value,
+                nilaiKontrak: parseDots(document.getElementById('nilai-kontrak').value),
+                profitPercent: parseFloat(document.getElementById('profit-percent').value) || 0,
+                jangkaWaktu: document.getElementById('jangka-waktu').value,
+                pemilik: document.getElementById('pemilik-proyek').value
+            };
+            saveToLocal();
+            alert('Informasi proyek disimpan!');
+        });
+
+        if (hasSuiteAuth()) {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('project-selector').classList.remove('hidden');
+            renderActiveUserLabel();
+            renderProjectList();
+        } else {
+            renderActiveUserLabel();
+        }
+
+        // Kelola Kategori
+        document.getElementById('btn-add-masuk').addEventListener('click', function() {
+            const cat = document.getElementById('new-masuk-cat').value.trim();
+            if (cat && !state.catMasuk.includes(cat)) {
+                state.catMasuk.push(cat);
+                document.getElementById('new-masuk-cat').value = '';
+                renderCategories();
+                saveToLocal();
+            }
+        });
+
+        document.getElementById('btn-add-keluar').addEventListener('click', function() {
+            const cat = document.getElementById('new-keluar-cat').value.trim();
+            if (cat && !state.catKeluar.includes(cat)) {
+                state.catKeluar.push(cat);
+                document.getElementById('new-keluar-cat').value = '';
+                renderCategories();
+                saveToLocal();
+            }
+        });
+
+        function renderCategories() {
+            const listMasuk = document.getElementById('list-masuk');
+            listMasuk.innerHTML = '';
+            state.catMasuk.forEach((cat, i) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between mb-1';
+                div.innerHTML = `<span>${cat}</span><button onclick="removeCat('masuk', ${i})" class="text-red-500">Hapus</button>`;
+                listMasuk.appendChild(div);
+            });
+
+            const listKeluar = document.getElementById('list-keluar');
+            listKeluar.innerHTML = '';
+            state.catKeluar.forEach((cat, i) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between mb-1';
+                div.innerHTML = `<span>${cat}</span><button onclick="removeCat('keluar', ${i})" class="text-red-500">Hapus</button>`;
+                listKeluar.appendChild(div);
+            });
+
+            updateCategoryDropdown();
+        }
+
+        window.removeCat = function(type, index) {
+            if (confirm('Hapus kategori?')) {
+                if (type === 'masuk') state.catMasuk.splice(index, 1);
+                else state.catKeluar.splice(index, 1);
+                renderCategories();
+                saveToLocal();
+            }
+        };
+
+        function updateCategoryDropdown() {
+            const tipe = document.getElementById('tipe-transaksi').value;
+            const select = document.getElementById('kat-transaksi');
+            select.innerHTML = '<option value="">Pilih Kategori</option>';
+            const cats = tipe === 'masuk' ? state.catMasuk : tipe === 'keluar' ? state.catKeluar : [];
+            cats.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        document.getElementById('tipe-transaksi').addEventListener('change', updateCategoryDropdown);
+
+        // Profit calculation and enforcement
+        // Accept optional overrides to allow live preview from inputs
+        function computeProfitAmount(nilaiOverride, pctOverride) {
+            const nilai = (typeof nilaiOverride !== 'undefined' && nilaiOverride !== null) ? Number(nilaiOverride) : (state && state.project && state.project.nilaiKontrak ? Number(state.project.nilaiKontrak) : 0);
+            const pct = (typeof pctOverride !== 'undefined' && pctOverride !== null) ? Number(pctOverride) : (state && state.project && state.project.profitPercent ? Number(state.project.profitPercent) : 0);
+            return (isNaN(nilai) || isNaN(pct)) ? 0 : (nilai * pct / 100);
+        }
+
+        function computeTotalOutflow() {
+            if (!state || !state.transactions) return 0;
+            return state.transactions.reduce((s, t) => s + (t.outflow || 0), 0);
+        }
+
+        function computeOutflowQuota(nilaiOverride, pctOverride) {
+            const nilai = (typeof nilaiOverride !== 'undefined' && nilaiOverride !== null) ? Number(nilaiOverride) : (state && state.project && state.project.nilaiKontrak ? Number(state.project.nilaiKontrak) : 0);
+            const pct = (typeof pctOverride !== 'undefined' && pctOverride !== null) ? Number(pctOverride) : (state && state.project && state.project.profitPercent ? Number(state.project.profitPercent) : 0);
+            const profit = (isNaN(nilai) || isNaN(pct)) ? 0 : (nilai * pct / 100);
+            return Math.max(0, nilai - profit);
+        }
+
+        function updateProfitDisplay() {
+            const amountEl = document.getElementById('profit-amount');
+            const remEl = document.getElementById('profit-remaining');
+            if (!amountEl || !remEl) return;
+            const nilaiInput = parseDots(document.getElementById('nilai-kontrak') ? document.getElementById('nilai-kontrak').value : '') || (state && state.project && state.project.nilaiKontrak ? Number(state.project.nilaiKontrak) : 0);
+            const pctInputRaw = document.getElementById('profit-percent') ? document.getElementById('profit-percent').value : '';
+            const pctInput = pctInputRaw === '' ? (state && state.project && state.project.profitPercent ? Number(state.project.profitPercent) : 0) : (parseFloat(pctInputRaw) || 0);
+            const profitAmt = computeProfitAmount(nilaiInput, pctInput);
+            const quota = computeOutflowQuota(nilaiInput, pctInput); // Nilai Kontrak - Jumlah Profit
+            const used = computeTotalOutflow();
+            const remainingAvailable = Math.max(0, quota - used);
+            amountEl.textContent = profitAmt ? formatRupiah(profitAmt) : '-';
+            remEl.textContent = quota ? formatRupiah(remainingAvailable) : '-';
+        }
+
+        // --- Filtered report helpers ---
+        function populateFilterCategories() {
+            const type = document.getElementById('filter-type').value;
+            const sel = document.getElementById('filter-category');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">Semua Kategori</option>';
+            let cats = [];
+            if (type === 'masuk') cats = state ? state.catMasuk : [];
+            else if (type === 'keluar') cats = state ? state.catKeluar : [];
+            else cats = state ? Array.from(new Set((state.catMasuk || []).concat(state.catKeluar || []))) : [];
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                sel.appendChild(opt);
+            });
+        }
+
+        function getFilterInputs() {
+            const start = document.getElementById('filter-start').value;
+            const end = document.getElementById('filter-end').value;
+            const type = document.getElementById('filter-type').value;
+            const category = document.getElementById('filter-category').value;
+            return { start: start || null, end: end || null, type: type || null, category: category || null };
+        }
+
+        function getFilteredTransactions(opts) {
+            if (!state || !state.transactions) return [];
+            const s = opts.start ? new Date(opts.start) : null;
+            const e = opts.end ? new Date(opts.end) : null;
+            return state.transactions.filter(tx => {
+                const d = new Date(tx.tgl);
+                if (s && d < s) return false;
+                if (e && d > e) return false;
+                if (opts.type === 'masuk' && (tx.inflow || 0) <= 0) return false;
+                if (opts.type === 'keluar' && (tx.outflow || 0) <= 0) return false;
+                if (opts.category && opts.category !== '' && tx.kat !== opts.category) return false;
+                return true;
+            });
+        }
+
+        function renderFilteredTableHTML(transactions, opts, orientation) {
+            // sort transactions by date (ascending) so print/PDF and preview are chronological
+            transactions = (transactions || []).slice().sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+            const isCategorySpecific = opts && opts.category && opts.category !== '';
+            orientation = orientation === 'portrait' ? 'portrait' : 'landscape';
+            // project metadata for header
+            const proj = (state && state.project) ? state.project : {};
+            const projNama = proj.nama || '-';
+            const projNomor = proj.nomorKontrak || '-';
+            const projJenis = proj.jenis || '-';
+            const projNilai = (proj.nilaiKontrak || proj.nilaiKontrak === 0) ? formatRupiah(proj.nilaiKontrak) : '-';
+            const projPemilik = proj.pemilik || '-';
+            const projJangka = proj.jangkaWaktu ? `${proj.jangkaWaktu} hari` : '-';
+            const projectInfoHtml = `
+                <div style="margin-bottom:6px; font-size:12px;">
+                    <div><strong>Nama Proyek:</strong> ${projNama}</div>
+                    <div><strong>Nomor Kontrak:</strong> ${projNomor}</div>
+                    <div><strong>Jenis Proyek:</strong> ${projJenis}</div>
+                    <div><strong>Nilai Kontrak Proyek:</strong> ${projNilai}</div>
+                    <div><strong>Pemilik Proyek:</strong> ${projPemilik}</div>
+                    <div><strong>Jangka Waktu:</strong> ${projJangka}</div>
+                </div>`;
+
+            if (isCategorySpecific) {
+                // For category-specific printouts: show Tanggal, Jenis/Kategori, Keterangan, and the selected amount (Inflow or Outflow)
+                const amountLabel = (opts && opts.type === 'masuk') ? 'Inflow' : (opts && opts.type === 'keluar') ? 'Outflow' : 'Jumlah';
+                const rows = transactions.map(tx => {
+                    const typeStr = (tx.inflow && tx.inflow>0) ? 'Masuk' : 'Keluar';
+                    const amount = (opts && opts.type === 'masuk') ? (tx.inflow || 0) : (opts && opts.type === 'keluar') ? (tx.outflow || 0) : ((tx.inflow && tx.inflow>0) ? tx.inflow : tx.outflow || 0);
+                    return `
+                        <tr class="border-b border-gray-600">
+                            <td class="p-3">${tx.tgl}</td>
+                            <td class="p-3">${typeStr} - ${tx.kat}</td>
+                            <td class="p-3">${tx.ket}</td>
+                            <td class="p-3 text-right">${amount ? formatRupiah(amount) : '-'}</td>
+                        </tr>`;
+                }).join('');
+
+                const totalAmount = transactions.reduce((s, tx) => {
+                    const a = (opts && opts.type === 'masuk') ? (tx.inflow || 0) : (opts && opts.type === 'keluar') ? (tx.outflow || 0) : ((tx.inflow && tx.inflow>0) ? tx.inflow : tx.outflow || 0);
+                    return s + a;
+                }, 0);
+
+                return `
+                    <div class="p-4 bg-white text-black">
+                        <style>
+                            .pdf-table{ width:100% !important; border-collapse:collapse !important; border-spacing:0 !important; font-size:12px; border:1px solid #444 !important; }
+                            .pdf-table th, .pdf-table td{ border:1px solid #444 !important; padding:8px !important; }
+                            .pdf-table thead th{ background:#f3f4f6 !important; }
+                            .pdf-table tfoot td{ font-weight:700; }
+                            @page { size: A4 ${orientation}; margin: 10mm; }
+                            body { font-size: 10px; color: #000; }
+                        </style>
+                        <h2 style="font-size:14px; margin-bottom:8px;">Cash Flow Report — ${opts.category}</h2>
+                            ${projectInfoHtml}
+                            <div style="overflow:auto">
+                                <table class="pdf-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal</th>
+                                            <th>Jenis/Kategori</th>
+                                            <th>Keterangan</th>
+                                            <th style="text-align:right;">${amountLabel}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows}</tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" style="padding:8px; text-align:left;">Total</td>
+                                            <td style="padding:8px; text-align:right;">${formatRupiah(totalAmount)}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                    </div>`;
+            }
+
+            // Default full table with saldo and totals
+            let saldo = 0;
+            let totalIn = 0;
+            let totalOut = 0;
+            const rows = transactions.map(tx => {
+                totalIn += (tx.inflow || 0);
+                totalOut += (tx.outflow || 0);
+                saldo += (tx.inflow || 0) - (tx.outflow || 0);
+                return `
+                    <tr class="border-b border-gray-600">
+                        <td class="p-3">${tx.tgl}</td>
+                        <td class="p-3">${tx.kat}</td>
+                        <td class="p-3">${tx.ket}</td>
+                        <td class="p-3 text-right">${tx.inflow ? formatRupiah(tx.inflow) : '-'}</td>
+                        <td class="p-3 text-right">${tx.outflow ? formatRupiah(tx.outflow) : '-'}</td>
+                        <td class="p-3 text-right font-bold">${formatRupiah(saldo)}</td>
+                    </tr>`;
+            }).join('');
+
+            // include print/pdf styles for a neat table (borders and padding) and totals footer
+            return `
+                <div class="p-4 bg-white text-black">
+                <style>
+                    /* enforce full grid borders for PDF/print (outer borders + inner grid) */
+                    .pdf-table{ width:100% !important; border-collapse:collapse !important; border-spacing:0 !important; font-size:12px; border:1px solid #444 !important; }
+                    .pdf-table th, .pdf-table td{ border:1px solid #444 !important; padding:8px !important; }
+                    .pdf-table thead th{ background:#f3f4f6 !important; }
+                    .pdf-table tfoot td{ font-weight:700; }
+                    .pdf-table td{ background-clip: padding-box !important; }
+                    @page { size: A4 ${orientation}; margin: 10mm; }
+                    body { font-size: 10px; color: #000; }
+                </style>
+                    <h2 style="font-size:14px; margin-bottom:8px;">Cash Flow Report</h2>
+                    ${projectInfoHtml}
+                    <div style="overflow:auto">
+                        <table class="pdf-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Jenis/Kategori</th>
+                                    <th>Keterangan</th>
+                                    <th style="text-align:right;">Inflow</th>
+                                    <th style="text-align:right;">Outflow</th>
+                                    <th style="text-align:right;">Saldo Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" style="padding:8px; text-align:left;">Total</td>
+                                    <td style="padding:8px; text-align:right;">${formatRupiah(totalIn)}</td>
+                                    <td style="padding:8px; text-align:right;">${formatRupiah(totalOut)}</td>
+                                    <td style="padding:8px; text-align:right;">${formatRupiah(saldo)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <script>
+                    // auto-shrink font until table fits page width
+                    window.addEventListener('load', function(){
+                        try{
+                            const tbl = document.querySelector('.pdf-table');
+                            if(!tbl) return;
+                            const pageW = document.documentElement.clientWidth - 24;
+                            let fs = 12;
+                            document.body.style.fontSize = fs + 'px';
+                            let iter = 0;
+                            while(tbl.scrollWidth > pageW && fs > 6 && iter < 30){ fs -= 1; document.body.style.fontSize = fs + 'px'; iter++; }
+                        }catch(e){ }
+                    });
+                    <\/script>
+                </div>`;
+        }
+
+        function previewFiltered() {
+            const opts = getFilterInputs();
+            const txs = getFilteredTransactions(opts);
+            const tbody = document.getElementById('tbody-laporan');
+            if (!tbody) return;
+
+            const table = tbody.closest('table');
+            const thead = table.querySelector('thead');
+            const isCategorySpecific = opts && opts.category && opts.category !== '';
+
+            // sort by date ascending
+            const sorted = txs.slice().sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+
+            if (isCategorySpecific) {
+                // change header to simplified (no Saldo)
+                thead.innerHTML = `
+                    <tr>
+                        <th class="p-3 text-left text-gray-300">Tanggal</th>
+                        <th class="p-3 text-left text-gray-300">Jenis/Kategori</th>
+                        <th class="p-3 text-left text-gray-300">Keterangan</th>
+                        <th class="p-3 text-right text-gray-300">Jumlah</th>
+                        <th class="p-3 text-center text-gray-300 no-print">Aksi</th>
+                    </tr>`;
+
+                let totalAmount = 0;
+                tbody.innerHTML = sorted.map(tx => {
+                    const amount = (opts && opts.type === 'masuk') ? (tx.inflow || 0) : (opts && opts.type === 'keluar') ? (tx.outflow || 0) : ((tx.inflow && tx.inflow>0) ? tx.inflow : tx.outflow || 0);
+                    totalAmount += amount;
+                    const typeStr = (tx.inflow && tx.inflow>0) ? 'Masuk' : 'Keluar';
+                    return `
+                        <tr class="border-b border-gray-600">
+                            <td class="p-3">${tx.tgl}</td>
+                            <td class="p-3">${typeStr} - ${tx.kat}</td>
+                            <td class="p-3">${tx.ket}</td>
+                            <td class="p-3 text-right">${amount ? formatRupiah(amount) : '-'}</td>
+                            <td class="p-3 text-center no-print"><button onclick="editTx(${tx.id})" class="text-yellow-400 mr-2">Edit</button><button onclick="deleteTx(${tx.id})" class="text-red-500">Hapus</button></td>
+                        </tr>`;
+                }).join('');
+                // append totals row on-screen
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="border-t border-gray-600 font-bold">
+                        <td colspan="3" class="p-3 text-left">Total</td>
+                        <td class="p-3 text-right">${formatRupiah(totalAmount)}</td>
+                        <td class="p-3"></td>
+                    </tr>`);
+                return;
+            }
+
+            // restore default header (includes Saldo)
+            thead.innerHTML = `
+                <tr>
+                    <th class="p-3 text-left text-gray-300">Tanggal</th>
+                    <th class="p-3 text-left text-gray-300">Jenis/Kategori</th>
+                    <th class="p-3 text-left text-gray-300">Keterangan</th>
+                    <th class="p-3 text-right text-gray-300">Inflow</th>
+                    <th class="p-3 text-right text-gray-300">Outflow</th>
+                    <th class="p-3 text-right text-gray-300">Saldo Akhir</th>
+                    <th class="p-3 text-center text-gray-300 no-print">Aksi</th>
+                </tr>`;
+
+            let saldo = 0;
+            let totalIn = 0;
+            let totalOut = 0;
+            tbody.innerHTML = sorted.map(tx => {
+                totalIn += (tx.inflow || 0);
+                totalOut += (tx.outflow || 0);
+                saldo += (tx.inflow || 0) - (tx.outflow || 0);
+                return `
+                    <tr class="border-b border-gray-600">
+                        <td class="p-3">${tx.tgl}</td>
+                        <td class="p-3">${tx.kat}</td>
+                        <td class="p-3">${tx.ket}</td>
+                        <td class="p-3 text-right">${tx.inflow ? formatRupiah(tx.inflow) : '-'}</td>
+                        <td class="p-3 text-right">${tx.outflow ? formatRupiah(tx.outflow) : '-'}</td>
+                        <td class="p-3 text-right font-bold">${formatRupiah(saldo)}</td>
+                        <td class="p-3 text-center no-print"><button onclick="editTx(${tx.id})" class="text-yellow-400 mr-2">Edit</button><button onclick="deleteTx(${tx.id})" class="text-red-500">Hapus</button></td>
+                    </tr>`;
+            }).join('');
+            // append totals row for full table
+            tbody.insertAdjacentHTML('beforeend', `
+                <tr class="border-t border-gray-600 font-bold">
+                    <td colspan="3" class="p-3 text-left">Total</td>
+                    <td class="p-3 text-right">${formatRupiah(totalIn)}</td>
+                    <td class="p-3 text-right">${formatRupiah(totalOut)}</td>
+                    <td class="p-3 text-right">${formatRupiah(saldo)}</td>
+                    <td class="p-3"></td>
+                </tr>`);
+        }
+
+        function resetPreview() {
+            renderLaporan();
+        }
+
+        function openPrintWindow(html) {
+            const w = window.open('', '_blank');
+            // include simple table border styles for printing
+            const style = `<style>body{font-size:10px;} table{border-collapse:collapse !important; border-spacing:0 !important; border:1px solid #444 !important; width:100% !important;} th,td{border:1px solid #444;padding:6px;font-size:10px;} thead th{background:#f3f4f6}</style>`;
+            w.document.write(`<html><head><title>Print Laporan</title><link href="https://cdn.tailwindcss.com" rel="stylesheet">${style}</head><body>${html}</body></html>`);
+            w.document.close();
+            w.focus();
+            w.print();
+            // do not auto-close to allow user actions
+        }
+
+        function handleFilterPrint() {
+            const opts = getFilterInputs();
+            const txs = getFilteredTransactions(opts);
+            const orient = (document.getElementById('filter-orientation') ? document.getElementById('filter-orientation').value : 'landscape');
+            const html = renderFilteredTableHTML(txs, opts, orient);
+            openPrintWindow(html);
+        }
+
+        // Note: filter-level PDF export removed per user request
+
+        // Keep profit display updated when percent input changes
+        const profitInputEl = document.getElementById('profit-percent');
+        if (profitInputEl) {
+            profitInputEl.addEventListener('input', function() {
+                updateProfitDisplay();
+            });
+            profitInputEl.addEventListener('blur', function() { updateProfitDisplay(); });
+        }
+
+        // --- Edit transaction handlers ---
+        // populate categories for edit modal based on type
+        function populateEditCategories(type, selected) {
+            const sel = document.getElementById('edit-kat');
+            sel.innerHTML = '';
+            const cats = type === 'masuk' ? state.catMasuk : state.catKeluar;
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                if (selected && selected === c) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        window.editTx = function(id) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (!tx) return alert('Transaksi tidak ditemukan');
+            document.getElementById('edit-id').value = tx.id;
+            document.getElementById('edit-tgl').value = tx.tgl;
+            const tipe = (tx.outflow && tx.outflow>0) ? 'keluar' : 'masuk';
+            document.getElementById('edit-tipe').value = tipe;
+            populateEditCategories(tipe, tx.kat);
+            document.getElementById('edit-ket').value = tx.ket === '-' ? '' : tx.ket;
+            document.getElementById('edit-nom').value = formatWithDots(tipe === 'masuk' ? tx.inflow : tx.outflow);
+            document.getElementById('modal-edit').classList.remove('hidden');
+        };
+
+        document.getElementById('btn-cancel-edit').addEventListener('click', function() {
+            document.getElementById('modal-edit').classList.add('hidden');
+        });
+
+        document.getElementById('edit-tipe').addEventListener('change', function() {
+            populateEditCategories(this.value, null);
+        });
+
+        document.getElementById('btn-save-edit').addEventListener('click', function() {
+            const id = parseInt(document.getElementById('edit-id').value, 10);
+            const tgl = document.getElementById('edit-tgl').value;
+            const tipe = document.getElementById('edit-tipe').value;
+            const kat = document.getElementById('edit-kat').value;
+            const ket = document.getElementById('edit-ket').value || '-';
+            const nom = parseDots(document.getElementById('edit-nom').value);
+            if (!id || !tgl || !tipe || !kat || !nom) return alert('Isi semua field!');
+            const txIndex = state.transactions.findIndex(t => t.id === id);
+            if (txIndex === -1) return alert('Transaksi tidak ditemukan');
+            const old = Object.assign({}, state.transactions[txIndex]);
+
+            // Enforce outflow limit if tipe keluar
+            if (tipe === 'keluar') {
+                const nilaiInput = parseDots(document.getElementById('nilai-kontrak') ? document.getElementById('nilai-kontrak').value : '') || (state && state.project && state.project.nilaiKontrak ? Number(state.project.nilaiKontrak) : 0);
+                const pctRaw = document.getElementById('profit-percent') ? document.getElementById('profit-percent').value : '';
+                const pct = pctRaw === '' ? (state && state.project && state.project.profitPercent ? Number(state.project.profitPercent) : 0) : (parseFloat(pctRaw) || 0);
+                const allowed = computeOutflowQuota(nilaiInput, pct);
+                // used excluding old outflow
+                const used = computeTotalOutflow() - (old.outflow || 0);
+                if ((used + nom) > allowed) {
+                    return alert('Pengeluaran melebihi batas profit yang ditetapkan. Ubah persentase Profit agar perubahan dapat disimpan.');
+                }
+            }
+
+            // apply changes
+            state.transactions[txIndex].tgl = tgl;
+            state.transactions[txIndex].kat = kat;
+            state.transactions[txIndex].ket = ket;
+            if (tipe === 'masuk') {
+                state.transactions[txIndex].inflow = nom;
+                state.transactions[txIndex].outflow = 0;
+            } else {
+                state.transactions[txIndex].outflow = nom;
+                state.transactions[txIndex].inflow = 0;
+            }
+
+            // log edit
+            state.logs.push({ waktu: new Date().toLocaleString(), detail: `Edit transaksi ID ${id}: ${old.tgl} ${old.kat} ${formatRupiah(old.inflow||old.outflow||0)} -> ${tgl} ${kat} ${formatRupiah(nom)}` });
+            saveToLocal();
+            renderLaporan();
+            document.getElementById('modal-edit').classList.add('hidden');
+        });
+
+        // attach formatting to edit nominal input
+        attachDotFormatting('edit-nom');
+
+        // Wire filter controls
+        const filterTypeEl = document.getElementById('filter-type');
+        const filterCatEl = document.getElementById('filter-category');
+        const btnPreview = document.getElementById('btn-filter-preview');
+        const btnReset = document.getElementById('btn-filter-reset');
+        const btnPrint = document.getElementById('btn-filter-print');
+        if (filterTypeEl) {
+            filterTypeEl.addEventListener('change', function() { populateFilterCategories(); });
+        }
+        // populate on load
+        populateFilterCategories();
+        if (filterCatEl) filterCatEl.addEventListener('change', function() {});
+        if (btnPreview) btnPreview.addEventListener('click', previewFiltered);
+        if (btnReset) btnReset.addEventListener('click', resetPreview);
+        if (btnPrint) btnPrint.addEventListener('click', handleFilterPrint);
+
+        // Save Transaksi
+        document.getElementById('btn-save-transaksi').addEventListener('click', function() {
+            const tipe = document.getElementById('tipe-transaksi').value;
+            const tgl = document.getElementById('tgl-transaksi').value;
+            const kat = document.getElementById('kat-transaksi').value;
+            const ket = document.getElementById('ket-transaksi').value;
+            const nom = parseDots(document.getElementById('nom-transaksi').value);
+
+            if (!tipe || !tgl || !kat || !nom) {
+                alert('Isi semua field!');
+                return;
+            }
+
+            // Enforce outflow limit if tipe keluar — use current inputs so operator can change percent without saving
+            if (tipe === 'keluar') {
+                const nilaiInput = parseDots(document.getElementById('nilai-kontrak') ? document.getElementById('nilai-kontrak').value : '') || (state && state.project && state.project.nilaiKontrak ? Number(state.project.nilaiKontrak) : 0);
+                const pctRaw = document.getElementById('profit-percent') ? document.getElementById('profit-percent').value : '';
+                const pct = pctRaw === '' ? (state && state.project && state.project.profitPercent ? Number(state.project.profitPercent) : 0) : (parseFloat(pctRaw) || 0);
+                const allowed = computeOutflowQuota(nilaiInput, pct);
+                const used = computeTotalOutflow();
+                if ((used + nom) > allowed) {
+                    alert('Pengeluaran melebihi batas profit yang ditetapkan. Ubah persentase Profit agar transaksi dapat disimpan.');
+                    return;
+                }
+            }
+
+            const tx = {
+                id: Date.now(),
+                tgl,
+                kat,
+                ket: ket || '-',
+                inflow: tipe === 'masuk' ? nom : 0,
+                outflow: tipe === 'keluar' ? nom : 0
+            };
+
+            state.transactions.push(tx);
+            state.logs.push({ waktu: new Date().toLocaleString(), detail: `Tambah: ${tipe} ${kat} ${formatRupiah(nom)}` });
+            saveToLocal();
+            renderLaporan();
+            // Reset
+            document.getElementById('tipe-transaksi').value = '';
+            document.getElementById('tgl-transaksi').value = '';
+            document.getElementById('kat-transaksi').value = '';
+            document.getElementById('ket-transaksi').value = '';
+            document.getElementById('nom-transaksi').value = '';
+            alert('Transaksi disimpan!');
+        });
+
+        // Render Laporan
+        function renderLaporan() {
+            const tbody = document.getElementById('tbody-laporan');
+            tbody.innerHTML = '';
+            // render transactions sorted by date (chronological)
+            const sorted = (state.transactions || []).slice().sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+            let saldo = 0;
+            sorted.forEach(tx => {
+                saldo += tx.inflow - tx.outflow;
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-600';
+                row.innerHTML = `
+                    <td class="p-3">${tx.tgl}</td>
+                    <td class="p-3">${tx.kat}</td>
+                    <td class="p-3">${tx.ket}</td>
+                    <td class="p-3 text-right">${tx.inflow ? formatRupiah(tx.inflow) : '-'}</td>
+                    <td class="p-3 text-right">${tx.outflow ? formatRupiah(tx.outflow) : '-'}</td>
+                    <td class="p-3 text-right font-bold">${formatRupiah(saldo)}</td>
+                    <td class="p-3 text-center no-print"><button onclick="editTx(${tx.id})" class="text-yellow-400 mr-2">Edit</button><button onclick="deleteTx(${tx.id})" class="text-red-500">Hapus</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        window.deleteTx = function(id) {
+            if (confirm('Hapus transaksi?')) {
+                state.transactions = state.transactions.filter(t => t.id !== id);
+                state.logs.push({ waktu: new Date().toLocaleString(), detail: `Hapus transaksi ID ${id}` });
+                saveToLocal();
+                renderLaporan();
+            }
+        };
+
+        // Riwayat (guarded: don't break if open button missing)
+        const btnRiwayat = document.getElementById('btn-riwayat');
+        if (btnRiwayat) {
+            btnRiwayat.addEventListener('click', function() {
+                const content = document.getElementById('riwayat-content');
+                content.innerHTML = '<ul>' + state.logs.map(log => `<li>${log.waktu}: ${log.detail}</li>`).join('') + '</ul>';
+                const modal = document.getElementById('modal-riwayat');
+                if (modal) modal.classList.remove('hidden');
+            });
+        }
+
+        const btnCloseRiwayat = document.getElementById('btn-close-riwayat');
+        if (btnCloseRiwayat) {
+            btnCloseRiwayat.addEventListener('click', function() {
+                const modal = document.getElementById('modal-riwayat');
+                if (modal) modal.classList.add('hidden');
+            });
+        }
+
+        // Settings
+        document.getElementById('btn-settings').addEventListener('click', function() {
+            document.getElementById('modal-settings').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-save-password').addEventListener('click', function() {
+            const newPwd = document.getElementById('new-password').value;
+            if (newPwd) {
+                globalState.password = newPwd;
+                saveGlobalToLocal();
+                alert('Password diubah!');
+                document.getElementById('modal-settings').classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btn-close-settings').addEventListener('click', function() {
+            document.getElementById('modal-settings').classList.add('hidden');
+        });
+
+        // Backup
+        document.getElementById('btn-backup').addEventListener('click', function() {
+            const data = JSON.stringify(globalState, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'proviten_cashflow_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Import
+        document.getElementById('btn-import').addEventListener('click', function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function() {
+                    try {
+                        globalState = JSON.parse(reader.result);
+                        saveGlobalToLocal();
+                        if (globalState.currentProject && globalState.projects[globalState.currentProject]) {
+                            state = globalState.projects[globalState.currentProject];
+                            renderAll();
+                        } else {
+                            // Jika tidak ada current, kembali ke selector
+                            document.getElementById('app-section').classList.add('hidden');
+                            document.getElementById('project-selector').classList.remove('hidden');
+                            renderProjectList();
+                        }
+                        alert('Data diimpor!');
+                    } catch (err) {
+                        alert('File tidak valid!');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        });
+
+        // Main Print and PDF buttons (use same printable HTML so PDF matches printout)
+        const btnPrintMain = document.getElementById('btn-print-main');
+        if (btnPrintMain) {
+            btnPrintMain.addEventListener('click', function() {
+                // Respect current filters: if a category is selected, print category-specific layout (no Saldo)
+                const opts = getFilterInputs();
+                const txs = getFilteredTransactions(opts);
+                const orientMain = (document.getElementById('filter-orientation') ? document.getElementById('filter-orientation').value : 'landscape');
+                const html = renderFilteredTableHTML(txs, opts, orientMain);
+                openPrintWindow(html);
+            });
+        }
+
+        function renderAll() {
+            // Set subtitle
+            const kode = state.project.kode || 'XXX';
+            const nama = state.project.nama || 'Unnamed';
+            document.getElementById('project-subtitle').textContent = `${kode} ${nama}`;
+            renderActiveUserLabel();
+            // Render project
+            document.getElementById('nama-proyek').value = state.project.nama || '';
+            document.getElementById('nomor-kontrak').value = state.project.nomorKontrak || '';
+            document.getElementById('jenis-proyek').value = state.project.jenis || '';
+            document.getElementById('nilai-kontrak').value = state.project.nilaiKontrak ? formatWithDots(state.project.nilaiKontrak) : '';
+            document.getElementById('profit-percent').value = state.project.profitPercent ? state.project.profitPercent : '';
+            updateProfitDisplay();
+            document.getElementById('jangka-waktu').value = state.project.jangkaWaktu || '';
+            document.getElementById('pemilik-proyek').value = state.project.pemilik || '';
+            renderCategories();
+            renderLaporan();
+        }
+
+        function saveGlobalToLocal() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(globalState));
+        }
+
+        function saveToLocal() {
+            if (state) {
+                globalState.projects[globalState.currentProject] = state;
+                saveGlobalToLocal();
+            }
+        }
+
+        // Attach formatting behavior to numeric-like inputs
+        attachDotFormatting('nilai-kontrak');
+        attachDotFormatting('nom-transaksi');
+        // update profit display live when nilai-kontrak changes
+        const nilaiEl = document.getElementById('nilai-kontrak');
+        if (nilaiEl) {
+            nilaiEl.addEventListener('input', function() { updateProfitDisplay(); });
+        }
+    </script>
+</body>
+</html>

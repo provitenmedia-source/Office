@@ -1,0 +1,7 @@
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAAWgmWQ0AAAAASUVORK5CYII=
+
+# This file contains a tiny 1x1 transparent PNG in base64.
+# To create an actual PNG file named `placeholder.png` from this base64 on Windows PowerShell:
+#
+# $b = Get-Content -Raw assets\placeholder.png.base64
+# [System.Convert]::FromBase64String($b) | Set-Content -Encoding Byte assets\placeholder.png

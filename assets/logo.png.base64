@@ -1,0 +1,9 @@
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAAWgmWQ0AAAAASUVORK5CYII=
+
+# Base64 placeholder for `assets/logo.png` (1x1 transparent PNG).
+# Decode to an actual PNG file using PowerShell (run from workspace root):
+#
+# $b = Get-Content -Raw assets\logo.png.base64
+[System.Convert]::FromBase64String($b) | Set-Content -Encoding Byte assets\logo.png
+
+# Replace `assets/logo.png` with a high-resolution PNG (512x512) for best results in launchers.
